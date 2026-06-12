@@ -1,9 +1,6 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+# This iteration submits a compute job. Do NOT sleep, poll, or wait.
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Improvements: added train/test metric triangulation for worst PPL, baseline-relative gain, and degradation stability; added slice markers and complete reference metric descriptions; changed weight-update violations from hard failure to scored constraint. Notes: test remains limited to context lengths present in the artifact."
+notes: "Run evaluate_train.sh and evaluate_test.sh over the existing LongMamba perplexity artifact; populate scores_train.json and scores_test.json."
