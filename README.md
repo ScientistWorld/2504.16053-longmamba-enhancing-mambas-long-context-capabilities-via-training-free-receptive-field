@@ -158,6 +158,28 @@ All compared methods must use the same checkpoint, text source, context lengths,
 
 </details>
 
+### Iteration 4: gpt-5.5 (designer_stage_1)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 4m | **GPU**: 0.0h
+- **Jobs**: 4 total (3 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 23:30] - core_claim_plus
+- Verified the packaged LongMamba reproduction with `python validate.py --compare`.
+- The method runs the paper's calibration-time global-channel identification and inference-time Delta-threshold filtering on Mamba2-130M.
+- Reproduced the core PG19-style long-context claim across 4k, 8k, and 12k contexts: average long-context PPL improved from 49.846 for vanilla Mamba2-130M to 27.335 with LongMamba, with no added parameters and no weight updates.
+- Also ran a scaled threshold sweep over theta values 0.075, 0.05, and 0.025; all remained better than the vanilla long-context baseline.
+
+### [2026-06-12 23:33] - core_claim_plus
+- Continuation audit found the implementation is a real scaled LongMamba reproduction, not a surrogate.
+- Fixed `scripts/download.sh` to use the Hugging Face Python API instead of an unavailable `hf` CLI.
+- Tightened `eval/evaluate_ppl.py` so evaluation validates the artifact metadata and recomputes average long-context PPL from per-context NLL/PPL fields.
+- Restored `core_claim_plus` because the validated result covers multiple long-context settings, while secondary LongBench-E/RULER claims remain out of scope for this packaged run.
+
+</details>
+
 
 ---
 
