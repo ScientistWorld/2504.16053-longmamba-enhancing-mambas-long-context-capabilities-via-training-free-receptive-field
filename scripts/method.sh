@@ -6,9 +6,28 @@
 # Usage:
 #   bash scripts/method.sh
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+export LONGMAMBA_TOKENIZER=/home/user/data/downloads/gpt-neox-20b-tokenizer
+export TRANSFORMERS_OFFLINE=1
+export HF_HUB_OFFLINE=1
+
+python method/longmamba_alignment.py \
+  --model data/downloads/mamba2-130m \
+  --tokenizer data/downloads/gpt-neox-20b-tokenizer \
+  --align-name mamba2-130m-longmamba-repro \
+  --num-samples "${LONGMAMBA_CALIBRATION_SAMPLES:-4}" \
+  --train-length 2000 \
+  --lengths 2000 4000 8000 12000
+
+python method/run_longmamba_ppl.py \
+  --model data/downloads/mamba2-130m \
+  --tokenizer data/downloads/gpt-neox-20b-tokenizer \
+  --align-suffix longmamba-repro \
+  --context-lengths 2000 4000 8000 12000 \
+  --target-tokens "${LONGMAMBA_TARGET_TOKENS:-128}" \
+  --windows "${LONGMAMBA_WINDOWS:-3}"
+
+bash scripts/evaluate.sh

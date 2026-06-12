@@ -1,20 +1,14 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
-#
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting.
+# First GPU smoke job for the LongMamba reproduction.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export LONGMAMBA_CALIBRATION_SAMPLES=1
+export LONGMAMBA_WINDOWS=1
+export LONGMAMBA_TARGET_TOKENS=32
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+bash scripts/method.sh
+
+python validate.py --compare

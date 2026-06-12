@@ -13,8 +13,9 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+python baseline/run_vanilla_ppl.py "$@"
+bash scripts/evaluate.sh

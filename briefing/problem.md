@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+State-space language models can process long sequences efficiently, but their quality often collapses when evaluated on contexts much longer than those used during training. The problem is to preserve useful information from very early tokens while evaluating long-context language modeling and retrieval-style tasks.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Long-context models are useful only if they can use distant evidence, not merely accept long inputs. A successful solution should extend usable context length without retraining a new large model from scratch.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A good solution lowers long-context language-modeling perplexity or improves long-context task accuracy compared with the same pretrained model in its default inference mode. It should keep the model weights fixed and avoid adding a large number of new parameters.

@@ -2,36 +2,27 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+The workspace now contains the official LongMamba code plus wrapper scripts for a scaled reproduction. The method path generates calibration alignment artifacts, runs vanilla Mamba2-130M and LongMamba on identical long-context PPL windows, and writes a JSON artifact for evaluation.
+
+The evaluator is method-agnostic: `scripts/evaluate.sh` calls only `eval/evaluate_ppl.py` and reads `checkpoints/longmamba_outputs/ppl_results.json`.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No reproduced scores are available yet. The first GPU job will validate the container, build the CUDA extensions, generate alignment artifacts, run the scaled PPL experiment, and write `scoring/scores.json`.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the first GPU smoke job.
+- Inspect `scoring/scores.json` and job logs after completion.
+- If the method runs but LongMamba does not improve over vanilla, adjust only scale/resource settings or calibration coverage, not the algorithm.
+- After a successful result, update milestone to `method_runs` or `core_claim` as justified.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+`shared/models` is read-only in this environment, so the checkpoint and tokenizer were downloaded directly into `data/downloads/`. `scripts/download.sh` contains the corresponding idempotent Hugging Face fetches for a fresh clone.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- The paper reports main results for Mamba-1.4B, Mamba2-1.3B, and Zamba2-1.2B. This reproduction starts with Mamba2-130M to keep the first validation within a single-GPU smoke job while preserving the same Mamba2 architecture family and LongMamba computation.
+- The paper evaluates PG19, RULER, and LongBench-E at larger context lengths. This first job uses official text excerpts and contexts up to 12k tokens as a scaled PG19-style PPL experiment. The evaluation procedure remains next-token PPL on long contexts.
+- The algorithm itself is not replaced: calibration records Delta/A values, identifies global channels through cumulative decay artifacts, and applies per-channel Delta-threshold token filtering at inference.

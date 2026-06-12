@@ -1,15 +1,19 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
 ## Metrics
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+The primary metric in this reproduction is average perplexity on long contexts, computed from next-token cross entropy over the final target tokens of each evaluation window. Lower perplexity is better.
+
+Constraint metrics are parameter increase and weight updates. A valid inference-time context-extension method should add no model parameters and should not update pretrained weights.
 
 ## Baselines and Targets
 
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
+The baseline is the same Mamba-family checkpoint evaluated in its default inference mode. The proposed system is evaluated on the same text windows, target tokens, tokenizer, and checkpoint.
+
+The paper reports on PG19 that vanilla Mamba perplexity rises above 40 after the training-length regime, while LongMamba remains below 20 over much longer contexts. This reproduction uses those qualitative PG19 thresholds as reference targets and runs a scaled Mamba2-130M experiment.
 
 ## Evaluation Protocol
 
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+Run the method script to produce `checkpoints/longmamba_outputs/ppl_results.json`, then run `scripts/evaluate.sh`. The evaluator reads that artifact and writes `scoring/scores.json`; it does not import or run code from `method/`.
+
+All compared methods must use the same checkpoint, text source, context lengths, target-token count, and evaluation windows. The reproduction reports a scaled set of contexts to fit a single-GPU smoke run.

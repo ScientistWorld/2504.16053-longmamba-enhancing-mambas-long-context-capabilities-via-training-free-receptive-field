@@ -1,0 +1,28 @@
+{
+  "experiments": {
+    "pg19_style_long_context_ppl": {
+      "description": "PG19-style long-context perplexity target from the paper's Figure 3 narrative: vanilla Mamba degrades above 40 perplexity after 10k tokens, while LongMamba stays below 20 at much longer contexts. This gym runs a scaled Mamba2-130M version.",
+      "weight": 1.0,
+      "primary_metric": "avg_long_ppl",
+      "metrics": {
+        "avg_long_ppl": {"higher_is_better": false, "coefficient": 1.0},
+        "param_delta_M": {"higher_is_better": false, "coefficient": -0.2},
+        "weight_updates": {"higher_is_better": false, "coefficient": -0.5}
+      },
+      "results": {
+        "vanilla_mamba_long_context": {
+          "type": "baseline",
+          "avg_long_ppl": 40.0,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "longmamba_long_context": {
+          "type": "proposed",
+          "avg_long_ppl": 20.0,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        }
+      }
+    }
+  }
+}
