@@ -13,7 +13,10 @@ except ImportError:
     causal_conv1d_fn = None
     causal_conv1d_cuda = None
 
-import selective_scan_cuda
+try:
+    import selective_scan_cuda
+except ImportError:
+    selective_scan_cuda = None
 import numpy as np
 
 
@@ -22,6 +25,8 @@ class SelectiveScanFn(torch.autograd.Function):
     @staticmethod
     def forward(ctx, u, delta, A, B, C, D=None, z=None, delta_bias=None, delta_softplus=False,
                 return_last_state=False):
+        if selective_scan_cuda is None:
+            raise ImportError("selective_scan_cuda is required for Mamba1 selective scan, but this reproduction uses the Mamba2 Triton path.")
         if u.stride(-1) != 1:
             u = u.contiguous()
         if delta.stride(-1) != 1:
@@ -166,6 +171,8 @@ class MambaInnerFn(torch.autograd.Function):
                 out_proj_weight, out_proj_bias,
                 A, B=None, C=None, D=None, delta_bias=None, B_proj_bias=None,
                 C_proj_bias=None, delta_softplus=True, checkpoint_lvl=1):
+        if selective_scan_cuda is None:
+            raise ImportError("selective_scan_cuda is required for Mamba1 inner scan, but this reproduction uses the Mamba2 Triton path.")
         """
              xz: (batch, dim, seqlen)
         """

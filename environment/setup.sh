@@ -32,4 +32,3 @@ uv pip install --system \
   nltk tiktoken sentencepiece protobuf tabulate jieba fuzzywuzzy rouge triton
 
 uv pip install --system causal-conv1d==1.5.0.post8 --no-build-isolation
-uv pip install --system mamba-ssm==2.1.0 --no-build-isolation
