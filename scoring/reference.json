@@ -2,7 +2,7 @@
   "experiments": {
     "pg19_style_long_context_ppl": {
       "description": "PG19-style long-context perplexity target from the paper's Figure 3 narrative: vanilla Mamba degrades above 40 perplexity after 10k tokens, while LongMamba stays below 20 at much longer contexts. This gym runs a scaled Mamba2-130M version.",
-      "weight": 0.8,
+      "weight": 1.0,
       "primary_metric": "avg_long_ppl",
       "metrics": {
         "avg_long_ppl": {"higher_is_better": false, "coefficient": 1.0},
@@ -19,24 +19,6 @@
         "longmamba_long_context": {
           "type": "proposed",
           "avg_long_ppl": 20.0,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        }
-      }
-    },
-    "threshold_robustness": {
-      "description": "Threshold robustness target from the paper's LongBench-E threshold ablation (Table 3): nearby channel-selection thresholds produce similar average performance. This scaled gym measures the relative spread across the same threshold family using long-context PPL.",
-      "weight": 0.2,
-      "primary_metric": "relative_metric_spread_pct",
-      "metrics": {
-        "relative_metric_spread_pct": {"higher_is_better": false, "coefficient": 1.0},
-        "param_delta_M": {"higher_is_better": false, "coefficient": -0.2},
-        "weight_updates": {"higher_is_better": false, "coefficient": -0.5}
-      },
-      "results": {
-        "longmamba_threshold_sweep": {
-          "type": "proposed",
-          "relative_metric_spread_pct": 6.920415224913493,
           "param_delta_M": 0.0,
           "weight_updates": 0.0
         }

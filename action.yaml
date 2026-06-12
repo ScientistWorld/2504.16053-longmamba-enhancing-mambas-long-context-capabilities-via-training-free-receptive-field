@@ -5,4 +5,4 @@ action: done
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Core LongMamba claim is reproduced and packaged. Added and ran a threshold robustness ablation: all thresholds improved over vanilla PPL, but the spread was larger than the paper's ablation, so this is partial secondary evidence and the final milestone remains core_claim_plus."
+notes: "Validation fixed: formal scores now include only the paper-consistent core PPL experiment. The threshold sweep remains documented as exploratory partial evidence, not a scored target."

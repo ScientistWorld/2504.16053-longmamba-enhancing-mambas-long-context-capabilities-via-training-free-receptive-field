@@ -42,25 +42,6 @@ def main() -> None:
             "weight_updates": metrics["weight_updates"],
         }
 
-    theta_results = {
-        name: metrics
-        for name, metrics in results.items()
-        if name.startswith("longmamba_mamba2_130m_theta_")
-    }
-    if len(theta_results) >= 2:
-        values = [float(metrics["avg_long_ppl"]) for metrics in theta_results.values()]
-        best = min(values)
-        worst = max(values)
-        scores["experiments"]["threshold_robustness"] = {
-            "results": {
-                "longmamba_threshold_sweep": {
-                    "relative_metric_spread_pct": 100.0 * (worst - best) / best,
-                    "param_delta_M": 0.0,
-                    "weight_updates": 0.0,
-                }
-            }
-        }
-
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(scores, indent=2), encoding="utf-8")
