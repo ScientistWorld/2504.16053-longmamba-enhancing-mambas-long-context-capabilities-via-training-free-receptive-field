@@ -141,4 +141,7 @@ All compared methods must use the same checkpoint, text source, context lengths,
 
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
+
+## Stop Justification
+- Completed at milestone `core_claim`.
