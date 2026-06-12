@@ -6,16 +6,24 @@ The workspace now contains the official LongMamba code plus wrapper scripts for 
 
 The evaluator is method-agnostic: `scripts/evaluate.sh` calls only `eval/evaluate_ppl.py` and reads `checkpoints/longmamba_outputs/ppl_results.json`.
 
+GPU job `ecb6a837-5c4` completed the scaled smoke pipeline end-to-end, including calibration artifact generation, vanilla inference, LongMamba inference, and score validation.
+
 ## Results
 
-No reproduced scores are available yet. The first GPU job will validate the container, build the CUDA extensions, generate alignment artifacts, run the scaled PPL experiment, and write `scoring/scores.json`.
+Smoke result from `ecb6a837-5c4`:
+
+- Vanilla Mamba2-130M at 4k context: PPL 40.286
+- LongMamba Mamba2-130M at 4k context: PPL 36.260
+- Parameter increase: 0.0M
+- Weight updates: 0.0
+
+This earns `method_runs` and shows a small positive effect, but the next job expands calibration and evaluation before claiming `core_claim`.
 
 ## Remaining
 
-- Run the first GPU smoke job.
-- Inspect `scoring/scores.json` and job logs after completion.
-- If the method runs but LongMamba does not improve over vanilla, adjust only scale/resource settings or calibration coverage, not the algorithm.
-- After a successful result, update milestone to `method_runs` or `core_claim` as justified.
+- Run the fuller scaled setting with four calibration samples, three windows, and contexts through 12k.
+- Inspect whether the expanded result supports `core_claim`.
+- If LongMamba does not improve consistently, adjust only scale/resource settings or calibration coverage, not the algorithm.
 
 ## Issues
 
