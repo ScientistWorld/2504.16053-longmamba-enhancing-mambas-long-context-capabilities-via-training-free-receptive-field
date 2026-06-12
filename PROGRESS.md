@@ -8,22 +8,24 @@ The evaluator is method-agnostic: `scripts/evaluate.sh` calls only `eval/evaluat
 
 GPU job `ecb6a837-5c4` completed the scaled smoke pipeline end-to-end, including calibration artifact generation, vanilla inference, LongMamba inference, and score validation.
 
+GPU job `4c81060f-bb5` completed the expanded scaled experiment across 2k, 4k, 8k, and 12k contexts. This is the packaged reproduction result.
+
 ## Results
 
-Smoke result from `ecb6a837-5c4`:
+Final scaled result from `4c81060f-bb5`:
 
-- Vanilla Mamba2-130M at 4k context: PPL 40.286
-- LongMamba Mamba2-130M at 4k context: PPL 36.260
+- Vanilla Mamba2-130M at 4k/8k/12k context: PPL 27.966 / 58.885 / 62.687
+- LongMamba Mamba2-130M at 4k/8k/12k context: PPL 25.868 / 27.460 / 28.677
+- Average long-context PPL: 49.846 vanilla vs. 27.335 LongMamba
 - Parameter increase: 0.0M
 - Weight updates: 0.0
 
-This earns `method_runs` and shows a small positive effect, but the next job expands calibration and evaluation before claiming `core_claim`.
+This supports the paper's core claim in a scaled setting: LongMamba extends usable context length through calibration-time channel selection and inference-time Delta-threshold filtering, without adding parameters or updating weights. Because the result holds beyond the minimum context setting, the current milestone is `core_claim_plus`.
 
 ## Remaining
 
-- Run the fuller scaled setting with four calibration samples, three windows, and contexts through 12k.
-- Inspect whether the expanded result supports `core_claim`.
-- If LongMamba does not improve consistently, adjust only scale/resource settings or calibration coverage, not the algorithm.
+- Reproducing higher milestones would require adding paper benchmark families beyond this packaged core gym, especially LongBench-E, RULER, or a larger PG19 run with the paper-scale checkpoints.
+- The existing environment is ready for future scientist agents to optimize the same fixed scaled benchmark.
 
 ## Issues
 
@@ -34,5 +36,5 @@ Job `46274860-9c4` reached model execution and recorded Mamba2 debug parameters,
 ## Deviations from Paper
 
 - The paper reports main results for Mamba-1.4B, Mamba2-1.3B, and Zamba2-1.2B. This reproduction starts with Mamba2-130M to keep the first validation within a single-GPU smoke job while preserving the same Mamba2 architecture family and LongMamba computation.
-- The paper evaluates PG19, RULER, and LongBench-E at larger context lengths. This first job uses official text excerpts and contexts up to 12k tokens as a scaled PG19-style PPL experiment. The evaluation procedure remains next-token PPL on long contexts.
+- The paper evaluates PG19, RULER, and LongBench-E at larger context lengths. This reproduction uses official text excerpts and contexts up to 12k tokens as a scaled PG19-style PPL experiment. The evaluation procedure remains next-token PPL on long contexts.
 - The algorithm itself is not replaced: calibration records Delta/A values, identifies global channels through cumulative decay artifacts, and applies per-channel Delta-threshold token filtering at inference.

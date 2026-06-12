@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -18,5 +18,12 @@
 - Wrote `checkpoints/longmamba_outputs/ppl_results.json` and `scoring/scores.json`.
 - Smoke result: long-context PPL improved from 40.286 to 36.260 with no parameter increase and no weight updates.
 
+### [2026-06-12 23:25] - core_claim_plus
+- GPU job `4c81060f-bb5` completed the expanded scaled experiment.
+- Used four calibration samples, three evaluation windows, 128 target tokens, and context lengths 2k/4k/8k/12k.
+- Vanilla Mamba2-130M degraded at longer contexts: PPL 58.885 at 8k and 62.687 at 12k.
+- LongMamba held much lower long-context PPL: 27.460 at 8k and 28.677 at 12k.
+- Average long-context PPL improved from 49.846 to 27.335 with no parameter increase and no weight updates.
+
 ## Stop Justification
-- Not stopped.
+- Reproduced the core LongMamba claim on a scaled Mamba2-130M setting across multiple context lengths. Higher milestones would require reproducing additional benchmark families such as LongBench-E or RULER, which are beyond the current packaged core gym.
