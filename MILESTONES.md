@@ -15,3 +15,7 @@
 ### [2026-06-12 23:20] - core_claim_plus
 - Expanded the run from the smoke setting to 4k, 8k, and 12k context lengths.
 - Average long-context PPL improved from 49.846 for vanilla Mamba2-130M to 27.335 for LongMamba.
+
+### [2026-06-12 23:45] - core_claim_plus
+- Audited the inherited workspace and confirmed the implementation follows the paper's LongMamba computation rather than a surrogate.
+- Added a threshold robustness sweep to target the paper's secondary threshold-ablation claim; the next submitted job will produce the new scores.

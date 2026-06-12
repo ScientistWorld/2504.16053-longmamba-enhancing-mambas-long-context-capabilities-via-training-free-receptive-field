@@ -24,7 +24,7 @@ This supports the paper's core claim in a scaled setting: LongMamba extends usab
 
 ## Remaining
 
-- Reproducing higher milestones would require adding paper benchmark families beyond this packaged core gym, especially LongBench-E, RULER, or a larger PG19 run with the paper-scale checkpoints.
+- A threshold robustness sweep has been added as the next job target to cover a secondary ablation claim. Reproducing still higher milestones would require adding paper benchmark families beyond this packaged core gym, especially LongBench-E, RULER, or a larger PG19 run with the paper-scale checkpoints.
 - The existing environment is ready for future scientist agents to optimize the same fixed scaled benchmark.
 
 ## Issues

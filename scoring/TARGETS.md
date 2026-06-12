@@ -20,3 +20,10 @@ Checks that the result is achieved without fine-tuning or otherwise updating pre
 
 - **Metric:** `weight_updates` (lower is better)
 - **How to run:** included in `bash scripts/evaluate.sh`
+
+## Secondary: threshold_robustness
+
+Tests whether LongMamba remains stable across nearby channel-selection thresholds, matching the paper's threshold-ablation claim.
+
+- **Metric:** `relative_metric_spread_pct` (lower is better)
+- **How to run:** set `LONGMAMBA_THETA_VALUES`, then run `bash scripts/method.sh`

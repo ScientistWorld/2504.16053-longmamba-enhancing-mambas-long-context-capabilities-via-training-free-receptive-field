@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
 gpus: 1
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Reproduced the core LongMamba claim in a scaled Mamba2-130M PG19-style long-context perplexity benchmark: average long-context PPL improved from 49.846 to 27.335 with 0 added parameters and 0 weight updates. Environment, scripts, scores, and documentation are packaged."
+notes: "Run the extended LongMamba threshold robustness sweep at 0.075, 0.05, and 0.025 on the existing scaled 2k/4k/8k/12k PPL benchmark. Expected output: refreshed scores.json with both the core PPL experiment and the threshold_robustness ablation."

@@ -27,6 +27,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--target-tokens", type=int, default=128)
     parser.add_argument("--windows", type=int, default=3)
     parser.add_argument("--theta", type=float, default=5e-2)
+    parser.add_argument(
+        "--theta-values",
+        type=float,
+        nargs="+",
+        default=None,
+        help="Optional LongMamba threshold values for the robustness ablation.",
+    )
     parser.add_argument("--device", default="0")
     return parser.parse_args()
 
@@ -106,6 +113,10 @@ def main() -> None:
     text = (root / args.text).read_text(encoding="utf-8")
     input_ids = tokenizer(text, return_tensors="pt").input_ids
     param_count_m = sum(p.numel() for p in model.parameters()) / 1_000_000
+    theta_values = args.theta_values or [args.theta]
+    if args.theta not in theta_values:
+        theta_values = [args.theta, *theta_values]
+
     output = {
         "metadata": {
             "paper": "2504.16053 LongMamba",
@@ -116,15 +127,25 @@ def main() -> None:
             "target_tokens": args.target_tokens,
             "windows": args.windows,
             "theta": args.theta,
+            "theta_values": theta_values,
             "alignment": Path(args.model).name + "-" + args.align_suffix,
         },
         "results": {},
     }
 
-    for method_name, arch in (("vanilla_mamba2_130m", "vanilla"), ("longmamba_mamba2_130m", "ours")):
-        metrics = evaluate_arch(args, arch, input_ids, tokenizer, model, config, InferenceParams)
+    metrics = evaluate_arch(args, "vanilla", input_ids, tokenizer, model, config, InferenceParams)
+    metrics["param_count_M"] = param_count_m
+    metrics["weight_updates"] = 0.0
+    output["results"]["vanilla_mamba2_130m"] = metrics
+
+    for theta in theta_values:
+        args.theta = theta
+        metrics = evaluate_arch(args, "ours", input_ids, tokenizer, model, config, InferenceParams)
         metrics["param_count_M"] = param_count_m
         metrics["weight_updates"] = 0.0
+        if abs(theta - 5e-2) < 1e-12:
+            output["results"]["longmamba_mamba2_130m"] = metrics
+        method_name = f"longmamba_mamba2_130m_theta_{theta:.4g}".replace(".", "p")
         output["results"][method_name] = metrics
 
     out_path = root / args.output

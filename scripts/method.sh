@@ -29,6 +29,7 @@ python method/run_longmamba_ppl.py \
   --align-suffix longmamba-repro \
   --context-lengths "${CONTEXT_LENGTHS[@]}" \
   --target-tokens "${LONGMAMBA_TARGET_TOKENS:-128}" \
-  --windows "${LONGMAMBA_WINDOWS:-3}"
+  --windows "${LONGMAMBA_WINDOWS:-3}" \
+  ${LONGMAMBA_THETA_VALUES:+--theta-values ${LONGMAMBA_THETA_VALUES}}
 
 bash scripts/evaluate.sh
