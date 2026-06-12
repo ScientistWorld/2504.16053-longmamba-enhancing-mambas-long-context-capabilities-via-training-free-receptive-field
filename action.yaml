@@ -29,6 +29,6 @@
 
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "GPU smoke test: build LongMamba environment, generate one-sample Mamba2-130M alignment artifacts, run scaled vanilla vs LongMamba PPL, and validate scores."
+test: false
+milestone: method_runs
+notes: "Fuller scaled LongMamba run: 4 calibration samples, 3 PPL windows, 128 target tokens, contexts 2k/4k/8k/12k to assess core_claim."
