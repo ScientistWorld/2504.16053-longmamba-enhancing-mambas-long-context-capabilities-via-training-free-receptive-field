@@ -1,6 +1,6 @@
-# This iteration submits a compute job. Do NOT sleep, poll, or wait.
-action: submit
+# Design evaluation is complete.
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Re-run train/test scoring after filtering auxiliary theta-sweep artifact entries to the declared benchmark methods."
+notes: "Context-length split; 12 train metric values, 12 test metric values; LongMamba avg PPL improves over vanilla by 39.16% train and 38.60% test; constraints are zero for both current methods because both use the same frozen checkpoint without reported weight updates."
