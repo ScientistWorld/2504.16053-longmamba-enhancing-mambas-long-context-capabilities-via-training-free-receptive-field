@@ -27,8 +27,6 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Fuller scaled LongMamba run: 4 calibration samples, 3 PPL windows, 128 target tokens, contexts 2k/4k/8k/12k to assess core_claim."
+action: done
+milestone: core_claim_plus
+notes: "Reproduced LongMamba's core training-free long-context improvement on scaled Mamba2-130M: avg long-context PPL 49.846 -> 27.335 across 4k/8k/12k with no parameter increase or weight updates; validation passes."

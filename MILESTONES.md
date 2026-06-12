@@ -26,4 +26,4 @@
 - Average long-context PPL improved from 49.846 to 27.335 with no parameter increase and no weight updates.
 
 ## Stop Justification
-- Reproduced the core LongMamba claim on a scaled Mamba2-130M setting across multiple context lengths. Higher milestones would require reproducing additional benchmark families such as LongBench-E or RULER, which are beyond the current packaged core gym.
+- Completed at milestone `core_claim_plus`.

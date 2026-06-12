@@ -1,26 +1,117 @@
+# Overview
+
+- **Paper ID:** 2504.16053
+- **Title:** LongMamba: Enhancing Mamba's Long-Context Capabilities via Training-Free Receptive Field Enlargement
+- **Domain:** Long-context language modeling / state-space models
+- **TL;DR:** LongMamba modifies pretrained Mamba inference so selected state channels preserve information over contexts longer than the training length.
+
+## Short Summary
+
+The paper studies why Mamba-family models lose long-range information when evaluated beyond their trained context length. It proposes a training-free calibration and inference modification that identifies long-memory channels and skips low-importance state updates for those channels on long inputs. The authors report improved PG19 perplexity, RULER accuracy, and LongBench-E accuracy without changing pretrained weights.
+
+## Key Results
+
+- On LongBench-E, the paper reports average accuracy rising from 8.21 to 17.34 for Mamba2-1.3B.
+- On RULER with Zamba2-1.2B, the paper reports average accuracy at 32k rising from 2.72 to 13.83.
+- On PG19, the paper reports vanilla Mamba perplexity exceeding 40 after 10k tokens while LongMamba remains below 20 up to substantially longer contexts.
+
+---
+
 # Problem Definition
-
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+State-space language models can process long sequences efficiently, but their quality often collapses when evaluated on contexts much longer than those used during training. The problem is to preserve useful information from very early tokens while evaluating long-context language modeling and retrieval-style tasks.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Long-context models are useful only if they can use distant evidence, not merely accept long inputs. A successful solution should extend usable context length without retraining a new large model from scratch.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A good solution lowers long-context language-modeling perplexity or improves long-context task accuracy compared with the same pretrained model in its default inference mode. It should keep the model weights fixed and avoid adding a large number of new parameters.
+
+---
+
+# Paper's Method
+
+## Key Contribution
+
+LongMamba extends the effective receptive field of pretrained Mamba models at inference time. It does this without training by modifying how selected state-space channels update on long sequences.
+
+## Approach
+
+The method first calibrates the pretrained model on representative text and records the state-space Delta values and transition parameters. It identifies global channels whose cumulative decay over the training-length context is large enough to indicate long-range memory.
+
+For those global channels, LongMamba computes per-channel Delta thresholds for longer sequence lengths. During inference on a long sequence, tokens whose Delta falls below the threshold do not update or decay the selected channel state: the effective transition becomes identity and the input contribution becomes zero for that channel and token. Tokens above the threshold use the original Mamba update. This keeps the accumulated decay for long contexts closer to the decay seen at training length.
+
+## Main Claims
+
+The primary claim is that this training-free receptive-field enlargement improves long-context performance for Mamba-family language models. The paper reports lower PG19 perplexity at long lengths and higher RULER and LongBench-E accuracy than the vanilla model. A secondary claim is that the change is lightweight, adding no new trained parameters and only modest inference overhead.
+
+---
+
+# Evaluation
+
+## Metrics
+
+The primary metric in this reproduction is average perplexity on long contexts, computed from next-token cross entropy over the final target tokens of each evaluation window. Lower perplexity is better.
+
+Constraint metrics are parameter increase and weight updates. A valid inference-time context-extension method should add no model parameters and should not update pretrained weights.
+
+## Baselines and Targets
+
+The baseline is the same Mamba-family checkpoint evaluated in its default inference mode. The proposed system is evaluated on the same text windows, target tokens, tokenizer, and checkpoint.
+
+The paper reports on PG19 that vanilla Mamba perplexity rises above 40 after the training-length regime, while LongMamba remains below 20 over much longer contexts. This reproduction uses those qualitative PG19 thresholds as reference targets and runs a scaled Mamba2-130M experiment.
+
+## Evaluation Protocol
+
+Run the method script to produce `checkpoints/longmamba_outputs/ppl_results.json`, then run `scripts/evaluate.sh`. The evaluator reads that artifact and writes `scoring/scores.json`; it does not import or run code from `method/`.
+
+All compared methods must use the same checkpoint, text source, context lengths, target-token count, and evaluation windows. The reproduction reports a scaled set of contexts to fit a single-GPU smoke run.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 19m | **GPU**: 0.1h
+- **Jobs**: 3 total (2 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 22:50] - none
+- Read the LongMamba paper and identified the core training-free receptive-field enlargement algorithm.
+- Cloned the official implementation into `method/official_longmamba` and inspected its Delta-threshold path.
+- Added scaled Mamba2-130M alignment, inference, and evaluation scripts.
+- Downloaded the Mamba2-130M checkpoint and GPT-NeoX tokenizer into `data/downloads/`.
+- Prepared the first GPU smoke job; no end-to-end method result has completed yet.
+
+### [2026-06-12 23:15] - method_runs
+- GPU job `ecb6a837-5c4` completed end-to-end.
+- Generated LongMamba alignment artifacts for all 24 Mamba2-130M layers.
+- Ran vanilla and LongMamba inference with the paper's Delta-threshold filtering path.
+- Wrote `checkpoints/longmamba_outputs/ppl_results.json` and `scoring/scores.json`.
+- Smoke result: long-context PPL improved from 40.286 to 36.260 with no parameter increase and no weight updates.
+
+### [2026-06-12 23:25] - core_claim_plus
+- GPU job `4c81060f-bb5` completed the expanded scaled experiment.
+- Used four calibration samples, three evaluation windows, 128 target tokens, and context lengths 2k/4k/8k/12k.
+- Vanilla Mamba2-130M degraded at longer contexts: PPL 58.885 at 8k and 62.687 at 12k.
+- LongMamba held much lower long-context PPL: 27.460 at 8k and 28.677 at 12k.
+- Average long-context PPL improved from 49.846 to 27.335 with no parameter increase and no weight updates.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `core_claim_plus`.
