@@ -8,9 +8,11 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
 
-export LONGMAMBA_TOKENIZER=/home/user/data/downloads/gpt-neox-20b-tokenizer
+export LONGMAMBA_TOKENIZER="$REPO_ROOT/data/downloads/gpt-neox-20b-tokenizer"
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 read -r -a CONTEXT_LENGTHS <<< "${LONGMAMBA_CONTEXT_LENGTHS:-2000 4000 8000 12000}"

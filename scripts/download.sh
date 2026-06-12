@@ -21,27 +21,28 @@ cd "$(dirname "$0")/.."
 
 mkdir -p data/downloads
 
-if [ ! -e data/downloads/mamba2-130m/pytorch_model.bin ]; then
-  python - <<'PY'
-from huggingface_hub import snapshot_download
+download_file() {
+  local url="$1"
+  local dest="$2"
+  mkdir -p "$(dirname "$dest")"
+  if [ ! -s "$dest" ]; then
+    curl -L --fail --retry 3 --continue-at - --output "$dest" "$url"
+  fi
+}
 
-snapshot_download(
-    repo_id="state-spaces/mamba2-130m",
-    local_dir="data/downloads/mamba2-130m",
-    allow_patterns=["*.bin", "*.json", "*.md", ".gitattributes"],
-)
-PY
-fi
+download_file \
+  "https://huggingface.co/state-spaces/mamba2-130m/resolve/main/config.json" \
+  "data/downloads/mamba2-130m/config.json"
+download_file \
+  "https://huggingface.co/state-spaces/mamba2-130m/resolve/main/pytorch_model.bin" \
+  "data/downloads/mamba2-130m/pytorch_model.bin"
 
-if [ ! -e data/downloads/gpt-neox-20b-tokenizer/tokenizer.json ]; then
-  python - <<'PY'
-from huggingface_hub import hf_hub_download
-
-for filename in ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json"):
-    hf_hub_download(
-        repo_id="EleutherAI/gpt-neox-20b",
-        filename=filename,
-        local_dir="data/downloads/gpt-neox-20b-tokenizer",
-    )
-PY
-fi
+download_file \
+  "https://huggingface.co/EleutherAI/gpt-neox-20b/resolve/main/tokenizer.json" \
+  "data/downloads/gpt-neox-20b-tokenizer/tokenizer.json"
+download_file \
+  "https://huggingface.co/EleutherAI/gpt-neox-20b/resolve/main/tokenizer_config.json" \
+  "data/downloads/gpt-neox-20b-tokenizer/tokenizer_config.json"
+download_file \
+  "https://huggingface.co/EleutherAI/gpt-neox-20b/resolve/main/special_tokens_map.json" \
+  "data/downloads/gpt-neox-20b-tokenizer/special_tokens_map.json"
