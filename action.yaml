@@ -1,8 +1,9 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 1
+# This iteration writes files only — do NOT submit compute jobs.
+# Once you set action to 'done', STOP immediately.
+# Do NOT sleep, poll, or wait. The system reads this file
+# only after your turn ends.
+action: pending
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Continuation audit completed and fixes applied. Download script no longer depends on missing hf CLI, evaluator now validates artifact metadata and recomputes avg_long_ppl. Restored scaled core_claim_plus: 49.846 vanilla vs 27.335 LongMamba across 4k/8k/12k contexts with no parameter growth or weight updates."
+notes: ""
