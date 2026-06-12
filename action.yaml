@@ -1,2 +1,3 @@
 action: done
-notes: "Fixed fresh-clone packaging: direct public downloads, repo-relative scripts, and tracked data/downloads placeholder."
+milestone: core_claim_plus
+notes: "Verified packaged LongMamba scaled reproduction and completed full metric scoring for the core long-context PPL claim."

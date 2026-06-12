@@ -56,6 +56,10 @@ def recompute_avg_long_ppl(metrics: dict) -> float:
     return sum(values) / len(values)
 
 
+def long_context_ppls(metrics: dict) -> list[float]:
+    return [float(metrics[f"ppl_{length}"]) for length in EXPECTED_CONTEXT_LENGTHS if length > 2000]
+
+
 def validate_method_metrics(name: str, metrics: dict) -> None:
     require(float(metrics.get("param_count_M", -1.0)) > 0, f"{name} missing positive param_count_M")
     require(float(metrics.get("weight_updates", -1.0)) == 0.0, f"{name} reports nonzero weight updates")
@@ -88,13 +92,19 @@ def main() -> None:
             }
         }
     }
+    baseline_avg_long_ppl = recompute_avg_long_ppl(baseline_metrics)
     method_map = {
-        "vanilla_mamba_long_context": (baseline_metrics, 0.0),
-        "longmamba_long_context": (longmamba_metrics, longmamba_param_delta),
+        "vanilla_mamba_long_context": (baseline_metrics, 0.0, baseline_avg_long_ppl),
+        "longmamba_long_context": (longmamba_metrics, longmamba_param_delta, baseline_avg_long_ppl),
     }
-    for scored_name, (metrics, param_delta) in method_map.items():
+    for scored_name, (metrics, param_delta, baseline_avg) in method_map.items():
+        ppls = long_context_ppls(metrics)
+        avg_long_ppl = sum(ppls) / len(ppls)
         scores["experiments"]["pg19_style_long_context_ppl"]["results"][scored_name] = {
-            "avg_long_ppl": recompute_avg_long_ppl(metrics),
+            "avg_long_ppl": avg_long_ppl,
+            "worst_long_ppl": max(ppls),
+            "long_ppl_gain_vs_baseline": baseline_avg - avg_long_ppl,
+            "ppl_degradation_ratio": max(ppls) / min(ppls),
             "param_delta_M": param_delta,
             "weight_updates": metrics["weight_updates"],
         }

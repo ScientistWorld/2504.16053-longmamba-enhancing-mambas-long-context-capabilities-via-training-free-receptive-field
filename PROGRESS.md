@@ -19,6 +19,9 @@ Final scaled result from `4c81060f-bb5`:
 - Vanilla Mamba2-130M at 4k/8k/12k context: PPL 27.966 / 58.885 / 62.687
 - LongMamba Mamba2-130M at 4k/8k/12k context: PPL 25.868 / 27.460 / 28.677
 - Average long-context PPL: 49.846 vanilla vs. 27.335 LongMamba
+- Worst long-context PPL: 62.687 vanilla vs. 28.677 LongMamba
+- Long-context PPL gain over baseline: 22.511 for LongMamba
+- Long-context degradation ratio: 2.242 vanilla vs. 1.109 LongMamba
 - Parameter increase: 0.0M
 - Weight updates: 0.0
 
@@ -45,6 +48,8 @@ All three threshold settings remain better than the vanilla average long-context
 Continuation audit fix: `scripts/download.sh` previously required an `hf` CLI that is not available in the current environment. It now uses the Hugging Face Python API installed by `environment/setup.sh` and passes the existing-assets idempotency path.
 
 Job `46274860-9c4` reached model execution and recorded Mamba2 debug parameters, but failed in `method/longmamba_alignment.py` because the wrapper assumed the nested debug-record shape used by the official generation path. Direct forward returns a flat per-layer list, so the wrapper now handles both forms. The smoke job was also reduced to 2k/4k contexts to keep kernel compilation and runtime within the test queue limit.
+
+Final audit fix: `eval/evaluate_ppl.py` now writes every metric declared in `scoring/reference.json`, including worst long-context PPL, gain over the vanilla artifact, and context-length degradation ratio. `python validate.py --compare` passes after regenerating `scoring/scores.json`, `scores_train.json`, and `scores_test.json`.
 
 ## Deviations from Paper
 
