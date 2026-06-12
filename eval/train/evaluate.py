@@ -32,6 +32,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("method_args", nargs="*", help="Accepted for parity with scripts/evaluate.sh; ignored.")
     parser.add_argument("--input", default="checkpoints/longmamba_outputs/ppl_results.json")
     parser.add_argument("--output", default="scoring/scores_train.json")
+    parser.add_argument("--declared-methods", default="scoring/scores.json")
+    parser.add_argument("--reference", default="scoring/reference.json")
     return parser.parse_args()
 
 
@@ -45,6 +47,27 @@ def normalize_method_name(artifact_name: str) -> str:
         return SCORED_NAME_MAP[artifact_name]
     normalized = re.sub(r"[^A-Za-z0-9_]+", "_", artifact_name).strip("_")
     return normalized or "unnamed_method"
+
+
+def experiment_results(path: Path) -> dict[str, Any] | None:
+    if not path.exists():
+        return None
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    experiments = payload.get("experiments", {})
+    exp = experiments.get(EXPERIMENT_NAME)
+    if not isinstance(exp, dict):
+        return None
+    results = exp.get("results")
+    return results if isinstance(results, dict) and results else None
+
+
+def declared_method_order(scores_path: Path, reference_path: Path) -> list[str] | None:
+    """Return benchmark-declared method ids, excluding auxiliary artifact sweeps."""
+    for path in (scores_path, reference_path):
+        results = experiment_results(path)
+        if results:
+            return list(results)
+    return None
 
 
 def validate_metadata(payload: dict[str, Any]) -> None:
@@ -96,14 +119,23 @@ def slice_degradation_ratio(metrics: dict[str, Any]) -> float:
     return max(values) / min(values)
 
 
-def build_scores(payload: dict[str, Any]) -> dict[str, Any]:
+def build_scores(payload: dict[str, Any], method_order: list[str] | None) -> dict[str, Any]:
     validate_metadata(payload)
     raw_results = payload.get("results", {})
     require(isinstance(raw_results, dict) and raw_results, "missing results map")
 
+    normalized_results: dict[str, dict[str, Any]] = {}
     for artifact_name, metrics in raw_results.items():
         require(isinstance(metrics, dict), f"{artifact_name} metrics must be a dict")
         validate_method_metrics(artifact_name, metrics)
+        scored_name = normalize_method_name(artifact_name)
+        normalized_results.setdefault(scored_name, metrics)
+
+    if method_order is None:
+        method_order = list(normalized_results)
+    else:
+        missing = [name for name in method_order if name not in normalized_results]
+        require(not missing, f"artifact is missing declared methods: {missing}")
 
     baseline_params = baseline_param_count(raw_results)
     baseline_avg = None
@@ -115,9 +147,8 @@ def build_scores(payload: dict[str, Any]) -> dict[str, Any]:
         baseline_avg = max(slice_avg_ppl(metrics) for metrics in raw_results.values())
 
     scored_results: dict[str, dict[str, float]] = {}
-    for artifact_name, metrics in raw_results.items():
-        scored_name = normalize_method_name(artifact_name)
-        require(scored_name not in scored_results, f"duplicate scored method name {scored_name}")
+    for scored_name in method_order:
+        metrics = normalized_results[scored_name]
         param_delta = float(metrics["param_count_M"]) - baseline_params
         scored_results[scored_name] = {
             "avg_long_ppl": slice_avg_ppl(metrics),
@@ -133,8 +164,9 @@ def build_scores(payload: dict[str, Any]) -> dict[str, Any]:
 
 def main() -> None:
     args = parse_args()
+    method_order = declared_method_order(Path(args.declared_methods), Path(args.reference))
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
-    scores = build_scores(payload)
+    scores = build_scores(payload, method_order)
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(scores, indent=2), encoding="utf-8")

@@ -3,4 +3,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh over the existing LongMamba perplexity artifact; populate scores_train.json and scores_test.json."
+notes: "Re-run train/test scoring after filtering auxiliary theta-sweep artifact entries to the declared benchmark methods."

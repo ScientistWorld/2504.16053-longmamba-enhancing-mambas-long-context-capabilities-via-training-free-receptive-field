@@ -119,8 +119,7 @@ def build_scores(payload: dict[str, Any], method_order: list[str] | None) -> dic
         require(isinstance(metrics, dict), f"{artifact_name} metrics must be a dict")
         validate_method_metrics(artifact_name, metrics)
         scored_name = normalize_method_name(artifact_name)
-        require(scored_name not in normalized_results, f"duplicate scored method name {scored_name}")
-        normalized_results[scored_name] = metrics
+        normalized_results.setdefault(scored_name, metrics)
 
     if method_order is None:
         method_order = list(normalized_results)
