@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "pg19_style_long_context_ppl": {
+      "results": {
+        "vanilla_mamba_long_context": {
+          "avg_long_ppl": 40.286159248415586,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "longmamba_long_context": {
+          "avg_long_ppl": 36.25990362016121,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        }
+      }
+    }
+  }
+}
