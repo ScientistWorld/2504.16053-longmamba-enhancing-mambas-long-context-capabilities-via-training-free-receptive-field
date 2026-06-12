@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: done
 gpus: 1
 test: false
-milestone: core_claim
-notes: ""
+milestone: core_claim_plus
+notes: "Reproduced the core LongMamba claim in a scaled Mamba2-130M PG19-style long-context perplexity benchmark: average long-context PPL improved from 49.846 to 27.335 with 0 added parameters and 0 weight updates. Environment, scripts, scores, and documentation are packaged."

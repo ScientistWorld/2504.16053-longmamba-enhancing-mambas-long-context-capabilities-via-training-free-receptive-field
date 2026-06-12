@@ -1,8 +1,17 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
-## Stop Justification
-- Completed at milestone `core_claim`.
+### [2026-06-12 23:20] - method_runs
+- Official LongMamba code path executes end-to-end on Mamba2-130M.
+- Calibration records Delta/A values and writes alignment artifacts.
+
+### [2026-06-12 23:20] - core_claim
+- LongMamba improves long-context perplexity over vanilla Mamba2-130M in the scaled PG19-style setup.
+- The evaluated constraint metrics remain fixed: 0.0M added parameters and 0 weight updates.
+
+### [2026-06-12 23:20] - core_claim_plus
+- Expanded the run from the smoke setting to 4k, 8k, and 12k context lengths.
+- Average long-context PPL improved from 49.846 for vanilla Mamba2-130M to 27.335 for LongMamba.
