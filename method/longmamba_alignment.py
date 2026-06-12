@@ -113,7 +113,8 @@ def main() -> None:
         for key, value in record.items():
             if key == "B_t":
                 continue
-            stacked[key] = torch.stack([item for item in value[0]]).to(model.device)
+            layer_values = value[0] if value and isinstance(value[0], (list, tuple)) else value
+            stacked[key] = torch.stack([item for item in layer_values]).to(model.device)
         delta_t = rearrange(stacked["delta_t"], "layer b l h -> layer b h l")
         channel_count = delta_t.shape[2]
         layer_count = delta_t.shape[0]

@@ -21,6 +21,8 @@ No reproduced scores are available yet. The first GPU job will validate the cont
 
 `shared/models` is read-only in this environment, so the checkpoint and tokenizer were downloaded directly into `data/downloads/`. `scripts/download.sh` contains the corresponding idempotent Hugging Face fetches for a fresh clone.
 
+Job `46274860-9c4` reached model execution and recorded Mamba2 debug parameters, but failed in `method/longmamba_alignment.py` because the wrapper assumed the nested debug-record shape used by the official generation path. Direct forward returns a flat per-layer list, so the wrapper now handles both forms. The smoke job was also reduced to 2k/4k contexts to keep kernel compilation and runtime within the test queue limit.
+
 ## Deviations from Paper
 
 - The paper reports main results for Mamba-1.4B, Mamba2-1.3B, and Zamba2-1.2B. This reproduction starts with Mamba2-130M to keep the first validation within a single-GPU smoke job while preserving the same Mamba2 architecture family and LongMamba computation.

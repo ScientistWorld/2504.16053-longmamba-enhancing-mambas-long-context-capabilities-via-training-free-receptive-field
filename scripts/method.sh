@@ -13,6 +13,7 @@ cd /home/user
 export LONGMAMBA_TOKENIZER=/home/user/data/downloads/gpt-neox-20b-tokenizer
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
+read -r -a CONTEXT_LENGTHS <<< "${LONGMAMBA_CONTEXT_LENGTHS:-2000 4000 8000 12000}"
 
 python method/longmamba_alignment.py \
   --model data/downloads/mamba2-130m \
@@ -20,13 +21,13 @@ python method/longmamba_alignment.py \
   --align-name mamba2-130m-longmamba-repro \
   --num-samples "${LONGMAMBA_CALIBRATION_SAMPLES:-4}" \
   --train-length 2000 \
-  --lengths 2000 4000 8000 12000
+  --lengths "${CONTEXT_LENGTHS[@]}"
 
 python method/run_longmamba_ppl.py \
   --model data/downloads/mamba2-130m \
   --tokenizer data/downloads/gpt-neox-20b-tokenizer \
   --align-suffix longmamba-repro \
-  --context-lengths 2000 4000 8000 12000 \
+  --context-lengths "${CONTEXT_LENGTHS[@]}" \
   --target-tokens "${LONGMAMBA_TARGET_TOKENS:-128}" \
   --windows "${LONGMAMBA_WINDOWS:-3}"
 
