@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Improvements: added train/test metric triangulation for worst PPL, baseline-relative gain, and degradation stability; added slice markers and complete reference metric descriptions; changed weight-update violations from hard failure to scored constraint. Notes: test remains limited to context lengths present in the artifact."

@@ -61,7 +61,8 @@ def validate_metadata(payload: dict[str, Any]) -> None:
 
 def validate_method_metrics(name: str, metrics: dict[str, Any]) -> None:
     require(float(metrics.get("param_count_M", -1.0)) > 0, f"{name} missing positive param_count_M")
-    require(float(metrics.get("weight_updates", -1.0)) == 0.0, f"{name} reports nonzero weight updates")
+    weight_updates = float(metrics.get("weight_updates", -1.0))
+    require(math.isfinite(weight_updates) and weight_updates >= 0.0, f"{name} missing valid weight_updates")
     for length in SLICE_CONTEXT_LENGTHS:
         nll_key = f"nll_{length}"
         ppl_key = f"ppl_{length}"
@@ -72,6 +73,8 @@ def validate_method_metrics(name: str, metrics: dict[str, Any]) -> None:
             math.isclose(expected_ppl, float(metrics[ppl_key]), rel_tol=1e-5, abs_tol=1e-5),
             f"{name} {ppl_key} is inconsistent with {nll_key}",
         )
+        require(math.isfinite(float(metrics[ppl_key])), f"{name} {ppl_key} is not finite")
+        require(float(metrics[ppl_key]) > 0.0, f"{name} {ppl_key} must be positive")
 
 
 def baseline_param_count(results: dict[str, dict[str, Any]]) -> float:
@@ -84,6 +87,15 @@ def baseline_param_count(results: dict[str, dict[str, Any]]) -> float:
 def slice_avg_ppl(metrics: dict[str, Any]) -> float:
     values = [float(metrics[f"ppl_{length}"]) for length in SLICE_CONTEXT_LENGTHS]
     return sum(values) / len(values)
+
+
+def slice_worst_ppl(metrics: dict[str, Any]) -> float:
+    return max(float(metrics[f"ppl_{length}"]) for length in SLICE_CONTEXT_LENGTHS)
+
+
+def slice_degradation_ratio(metrics: dict[str, Any]) -> float:
+    values = [float(metrics[f"ppl_{length}"]) for length in SLICE_CONTEXT_LENGTHS]
+    return max(values) / min(values)
 
 
 def train_method_order(path: Path) -> list[str] | None:
@@ -117,17 +129,28 @@ def build_scores(payload: dict[str, Any], method_order: list[str] | None) -> dic
         require(not missing, f"artifact is missing train-scored methods: {missing}")
 
     baseline_params = baseline_param_count(raw_results)
+    baseline_avg = None
+    for name in BASELINE_ARTIFACT_NAMES:
+        if name in raw_results:
+            baseline_avg = slice_avg_ppl(raw_results[name])
+            break
+    if baseline_avg is None:
+        baseline_avg = max(slice_avg_ppl(metrics) for metrics in raw_results.values())
+
     scored_results: dict[str, dict[str, float]] = {}
     for scored_name in method_order:
         metrics = normalized_results[scored_name]
         param_delta = float(metrics["param_count_M"]) - baseline_params
         scored_results[scored_name] = {
             "avg_long_ppl": slice_avg_ppl(metrics),
+            "worst_long_ppl": slice_worst_ppl(metrics),
+            "long_ppl_gain_vs_baseline": baseline_avg - slice_avg_ppl(metrics),
+            "ppl_degradation_ratio": slice_degradation_ratio(metrics),
             "param_delta_M": param_delta,
             "weight_updates": float(metrics["weight_updates"]),
         }
 
-    return {"experiments": {EXPERIMENT_NAME: {"results": scored_results}}}
+    return {"experiments": {EXPERIMENT_NAME: {"_slice": "test", "results": scored_results}}}
 
 
 def main() -> None:

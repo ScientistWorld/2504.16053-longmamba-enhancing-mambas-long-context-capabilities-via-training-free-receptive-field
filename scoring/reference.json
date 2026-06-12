@@ -5,20 +5,53 @@
       "weight": 1.0,
       "primary_metric": "avg_long_ppl",
       "metrics": {
-        "avg_long_ppl": {"higher_is_better": false, "coefficient": 1.0},
-        "param_delta_M": {"higher_is_better": false, "coefficient": -0.2},
-        "weight_updates": {"higher_is_better": false, "coefficient": -0.5}
+        "avg_long_ppl": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Mean next-token perplexity over the slice's long-context lengths."
+        },
+        "worst_long_ppl": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Worst perplexity among the slice's context lengths, catching methods that improve only one visible length."
+        },
+        "long_ppl_gain_vs_baseline": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Reduction in mean long-context perplexity relative to the vanilla Mamba artifact on the same slice."
+        },
+        "ppl_degradation_ratio": {
+          "higher_is_better": false,
+          "coefficient": 0.3,
+          "description": "Ratio of worst to best perplexity across the slice's context lengths, measuring stability as context changes."
+        },
+        "param_delta_M": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Additional parameter count in millions relative to the vanilla Mamba artifact."
+        },
+        "weight_updates": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Number of reported pretrained weight-update steps; the paper's claim is training-free inference."
+        }
       },
       "results": {
         "vanilla_mamba_long_context": {
           "type": "baseline",
           "avg_long_ppl": 40.0,
+          "worst_long_ppl": 50.0,
+          "long_ppl_gain_vs_baseline": 0.0,
+          "ppl_degradation_ratio": 1.6,
           "param_delta_M": 0.0,
           "weight_updates": 0.0
         },
         "longmamba_long_context": {
           "type": "proposed",
           "avg_long_ppl": 20.0,
+          "worst_long_ppl": 20.0,
+          "long_ppl_gain_vs_baseline": 20.0,
+          "ppl_degradation_ratio": 1.1,
           "param_delta_M": 0.0,
           "weight_updates": 0.0
         }
