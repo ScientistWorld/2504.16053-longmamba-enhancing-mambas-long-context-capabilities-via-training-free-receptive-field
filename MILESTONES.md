@@ -17,4 +17,4 @@
 - Restored `core_claim_plus` because the validated result covers multiple long-context settings, while secondary LongBench-E/RULER claims remain out of scope for this packaged run.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. Higher milestones would require additional benchmark families such as RULER or LongBench-E, or larger paper-scale checkpoints.
+- Completed at milestone `core_claim_plus`.
