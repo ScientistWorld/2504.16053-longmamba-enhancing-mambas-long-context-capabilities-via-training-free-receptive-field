@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Context-length split over pre-generated PPL artifact: train averages 2k+12k, test averages held-out 4k+8k; 3 train metrics, 3 test metrics; scripts written, scores produced later."
