@@ -10,6 +10,8 @@ GPU job `ecb6a837-5c4` completed the scaled smoke pipeline end-to-end, including
 
 GPU job `4c81060f-bb5` completed the expanded scaled experiment across 2k, 4k, 8k, and 12k contexts. This is the packaged reproduction result.
 
+GPU job `9b0a1b96-449` completed a threshold robustness sweep across `0.075`, `0.05`, and `0.025`, using the same calibration, model, context lengths, windows, and target-token count as the core experiment.
+
 ## Results
 
 Final scaled result from `4c81060f-bb5`:
@@ -22,9 +24,18 @@ Final scaled result from `4c81060f-bb5`:
 
 This supports the paper's core claim in a scaled setting: LongMamba extends usable context length through calibration-time channel selection and inference-time Delta-threshold filtering, without adding parameters or updating weights. Because the result holds beyond the minimum context setting, the current milestone is `core_claim_plus`.
 
+Threshold sweep result from `9b0a1b96-449`:
+
+- Theta 0.075 average long-context PPL: 26.188
+- Theta 0.050 average long-context PPL: 27.335
+- Theta 0.025 average long-context PPL: 30.817
+- Relative spread across the sweep: 17.673%
+
+All three threshold settings remain better than the vanilla average long-context PPL of 49.846 with no parameter increase and no weight updates. The spread is larger than the paper's LongBench-E threshold-ablation spread, so this is useful partial secondary evidence but not enough to claim `secondary_claims`.
+
 ## Remaining
 
-- A threshold robustness sweep has been added as the next job target to cover a secondary ablation claim. Reproducing still higher milestones would require adding paper benchmark families beyond this packaged core gym, especially LongBench-E, RULER, or a larger PG19 run with the paper-scale checkpoints.
+- Reproducing higher milestones would require adding paper benchmark families beyond this packaged core gym, especially LongBench-E, RULER, or a larger PG19 run with the paper-scale checkpoints.
 - The existing environment is ready for future scientist agents to optimize the same fixed scaled benchmark.
 
 ## Issues

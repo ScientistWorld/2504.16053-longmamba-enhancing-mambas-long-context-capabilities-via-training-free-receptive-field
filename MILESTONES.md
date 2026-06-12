@@ -19,3 +19,7 @@
 ### [2026-06-12 23:45] - core_claim_plus
 - Audited the inherited workspace and confirmed the implementation follows the paper's LongMamba computation rather than a surrogate.
 - Added a threshold robustness sweep to target the paper's secondary threshold-ablation claim; the next submitted job will produce the new scores.
+
+### [2026-06-12 23:55] - core_claim_plus
+- Completed threshold sweep job `9b0a1b96-449`.
+- All threshold settings improved over vanilla long-context PPL, but the sweep spread was larger than the paper's reported threshold ablation, so the milestone remains `core_claim_plus`.

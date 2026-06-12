@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
-test: true
+test: false
 milestone: core_claim_plus
-notes: "Run the extended LongMamba threshold robustness sweep at 0.075, 0.05, and 0.025 on the existing scaled 2k/4k/8k/12k PPL benchmark. Expected output: refreshed scores.json with both the core PPL experiment and the threshold_robustness ablation."
+notes: "Core LongMamba claim is reproduced and packaged. Added and ran a threshold robustness ablation: all thresholds improved over vanilla PPL, but the spread was larger than the paper's ablation, so this is partial secondary evidence and the final milestone remains core_claim_plus."
