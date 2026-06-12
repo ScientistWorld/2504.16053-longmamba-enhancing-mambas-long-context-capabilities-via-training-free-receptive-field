@@ -21,17 +21,27 @@ cd "$(dirname "$0")/.."
 
 mkdir -p data/downloads
 
-if ! command -v hf >/dev/null 2>&1; then
-  echo "The Hugging Face CLI command 'hf' is required. It is installed by environment/setup.sh." >&2
-  exit 1
-fi
-
 if [ ! -e data/downloads/mamba2-130m/pytorch_model.bin ]; then
-  hf download state-spaces/mamba2-130m --local-dir data/downloads/mamba2-130m
+  python - <<'PY'
+from huggingface_hub import snapshot_download
+
+snapshot_download(
+    repo_id="state-spaces/mamba2-130m",
+    local_dir="data/downloads/mamba2-130m",
+    allow_patterns=["*.bin", "*.json", "*.md", ".gitattributes"],
+)
+PY
 fi
 
 if [ ! -e data/downloads/gpt-neox-20b-tokenizer/tokenizer.json ]; then
-  hf download EleutherAI/gpt-neox-20b \
-    tokenizer.json tokenizer_config.json special_tokens_map.json \
-    --local-dir data/downloads/gpt-neox-20b-tokenizer
+  python - <<'PY'
+from huggingface_hub import hf_hub_download
+
+for filename in ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json"):
+    hf_hub_download(
+        repo_id="EleutherAI/gpt-neox-20b",
+        filename=filename,
+        local_dir="data/downloads/gpt-neox-20b-tokenizer",
+    )
+PY
 fi

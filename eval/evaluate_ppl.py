@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 
@@ -15,10 +16,67 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+EXPECTED_CONTEXT_LENGTHS = [2000, 4000, 8000, 12000]
+EXPECTED_TARGET_TOKENS = 128
+EXPECTED_WINDOWS = 3
+EXPECTED_MODEL = "mamba2-130m"
+BASELINE_ARTIFACT = "vanilla_mamba2_130m"
+LONGMAMBA_ARTIFACT = "longmamba_mamba2_130m"
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def validate_metadata(payload: dict) -> None:
+    metadata = payload.get("metadata", {})
+    require(metadata.get("model_name_loaded") == EXPECTED_MODEL, "unexpected or missing model_name_loaded")
+    require(metadata.get("context_lengths") == EXPECTED_CONTEXT_LENGTHS, "unexpected context_lengths")
+    require(metadata.get("target_tokens") == EXPECTED_TARGET_TOKENS, "unexpected target_tokens")
+    require(metadata.get("windows") == EXPECTED_WINDOWS, "unexpected windows")
+    require(abs(float(metadata.get("theta", -1.0)) - 0.05) < 1e-12, "unexpected primary theta")
+
+
+def recompute_avg_long_ppl(metrics: dict) -> float:
+    values = []
+    for length in EXPECTED_CONTEXT_LENGTHS:
+        nll_key = f"nll_{length}"
+        ppl_key = f"ppl_{length}"
+        require(nll_key in metrics, f"missing {nll_key}")
+        require(ppl_key in metrics, f"missing {ppl_key}")
+        expected_ppl = math.exp(float(metrics[nll_key]))
+        require(
+            math.isclose(expected_ppl, float(metrics[ppl_key]), rel_tol=1e-5, abs_tol=1e-5),
+            f"{ppl_key} is inconsistent with {nll_key}",
+        )
+        if length > 2000:
+            values.append(float(metrics[ppl_key]))
+    require(values, "no long-context perplexity values found")
+    return sum(values) / len(values)
+
+
+def validate_method_metrics(name: str, metrics: dict) -> None:
+    require(float(metrics.get("param_count_M", -1.0)) > 0, f"{name} missing positive param_count_M")
+    require(float(metrics.get("weight_updates", -1.0)) == 0.0, f"{name} reports nonzero weight updates")
+
+
 def main() -> None:
     args = parse_args()
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    validate_metadata(payload)
     results = payload["results"]
+    require(BASELINE_ARTIFACT in results, f"missing {BASELINE_ARTIFACT}")
+    require(LONGMAMBA_ARTIFACT in results, f"missing {LONGMAMBA_ARTIFACT}")
+
+    baseline_metrics = results[BASELINE_ARTIFACT]
+    longmamba_metrics = results[LONGMAMBA_ARTIFACT]
+    validate_method_metrics(BASELINE_ARTIFACT, baseline_metrics)
+    validate_method_metrics(LONGMAMBA_ARTIFACT, longmamba_metrics)
+
+    baseline_param_count = float(baseline_metrics["param_count_M"])
+    longmamba_param_count = float(longmamba_metrics["param_count_M"])
+    longmamba_param_delta = longmamba_param_count - baseline_param_count
 
     scores = {
         "experiments": {
@@ -31,14 +89,13 @@ def main() -> None:
         }
     }
     method_map = {
-        "vanilla_mamba_long_context": "vanilla_mamba2_130m",
-        "longmamba_long_context": "longmamba_mamba2_130m",
+        "vanilla_mamba_long_context": (baseline_metrics, 0.0),
+        "longmamba_long_context": (longmamba_metrics, longmamba_param_delta),
     }
-    for scored_name, artifact_name in method_map.items():
-        metrics = results[artifact_name]
+    for scored_name, (metrics, param_delta) in method_map.items():
         scores["experiments"]["pg19_style_long_context_ppl"]["results"][scored_name] = {
-            "avg_long_ppl": metrics["avg_long_ppl"],
-            "param_delta_M": 0.0,
+            "avg_long_ppl": recompute_avg_long_ppl(metrics),
+            "param_delta_M": param_delta,
             "weight_updates": metrics["weight_updates"],
         }
 

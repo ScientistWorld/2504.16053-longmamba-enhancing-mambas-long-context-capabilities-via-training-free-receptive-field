@@ -4,7 +4,7 @@
 
 The workspace now contains the official LongMamba code plus wrapper scripts for a scaled reproduction. The method path generates calibration alignment artifacts, runs vanilla Mamba2-130M and LongMamba on identical long-context PPL windows, and writes a JSON artifact for evaluation.
 
-The evaluator is method-agnostic: `scripts/evaluate.sh` calls only `eval/evaluate_ppl.py` and reads `checkpoints/longmamba_outputs/ppl_results.json`.
+The evaluator is method-agnostic: `scripts/evaluate.sh` calls only `eval/evaluate_ppl.py` and reads `checkpoints/longmamba_outputs/ppl_results.json`. The continuation audit tightened this evaluator so it validates the expected model, context lengths, target-token count, window count, theta, per-context NLL/PPL consistency, parameter counts, and weight-update flag before writing `scoring/scores.json`.
 
 GPU job `ecb6a837-5c4` completed the scaled smoke pipeline end-to-end, including calibration artifact generation, vanilla inference, LongMamba inference, and score validation.
 
@@ -41,6 +41,8 @@ All three threshold settings remain better than the vanilla average long-context
 ## Issues
 
 `shared/models` is read-only in this environment, so the checkpoint and tokenizer were downloaded directly into `data/downloads/`. `scripts/download.sh` contains the corresponding idempotent Hugging Face fetches for a fresh clone.
+
+Continuation audit fix: `scripts/download.sh` previously required an `hf` CLI that is not available in the current environment. It now uses the Hugging Face Python API installed by `environment/setup.sh` and passes the existing-assets idempotency path.
 
 Job `46274860-9c4` reached model execution and recorded Mamba2 debug parameters, but failed in `method/longmamba_alignment.py` because the wrapper assumed the nested debug-record shape used by the official generation path. Direct forward returns a flat per-layer list, so the wrapper now handles both forms. The smoke job was also reduced to 2k/4k contexts to keep kernel compilation and runtime within the test queue limit.
 

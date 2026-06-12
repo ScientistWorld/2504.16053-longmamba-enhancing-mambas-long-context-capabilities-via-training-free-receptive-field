@@ -10,5 +10,11 @@
 - Reproduced the core PG19-style long-context claim across 4k, 8k, and 12k contexts: average long-context PPL improved from 49.846 for vanilla Mamba2-130M to 27.335 with LongMamba, with no added parameters and no weight updates.
 - Also ran a scaled threshold sweep over theta values 0.075, 0.05, and 0.025; all remained better than the vanilla long-context baseline.
 
+### [2026-06-12 23:33] - core_claim_plus
+- Continuation audit found the implementation is a real scaled LongMamba reproduction, not a surrogate.
+- Fixed `scripts/download.sh` to use the Hugging Face Python API instead of an unavailable `hf` CLI.
+- Tightened `eval/evaluate_ppl.py` so evaluation validates the artifact metadata and recomputes average long-context PPL from per-context NLL/PPL fields.
+- Restored `core_claim_plus` because the validated result covers multiple long-context settings, while secondary LongBench-E/RULER claims remain out of scope for this packaged run.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`. Higher milestones would require additional benchmark families such as RULER or LongBench-E, or larger paper-scale checkpoints.
