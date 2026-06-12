@@ -23,15 +23,13 @@ fi
 export CUDA_HOME=/usr/local/cuda
 export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-7.0;7.5;8.0;8.6;8.9;9.0}"
 
-uv pip install --system \
-  torch==2.5.0 torchvision==0.20.0 torchaudio==2.5.0 \
-  --index-url https://download.pytorch.org/whl/cu124
+uv pip install --system torch==2.5.0 --index-url https://download.pytorch.org/whl/cu124
 
 uv pip install --system \
   setuptools wheel packaging ninja \
-  transformers huggingface_hub tokenizers safetensors \
+  transformers==4.45.2 huggingface_hub tokenizers safetensors \
   einops tqdm numpy scipy pandas \
   nltk tiktoken sentencepiece protobuf tabulate jieba fuzzywuzzy rouge triton
 
 uv pip install --system causal-conv1d==1.5.0.post8 --no-build-isolation
-uv pip install --system -e /home/user/method/official_longmamba --no-build-isolation
+uv pip install --system mamba-ssm==2.1.0 --no-build-isolation
