@@ -1,29 +1,19 @@
 {
   "experiments": {
     "pg19_style_long_context_ppl": {
-      "description": "PG19-style long-context perplexity target from the paper's Figure 3 narrative: vanilla Mamba degrades above 40 perplexity after 10k tokens, while LongMamba stays below 20 at much longer contexts. This gym runs a scaled Mamba2-130M version.",
-      "weight": 1.0,
+      "description": "PG19 language modeling from Figure 3 narrative. The paper reports that vanilla Mamba-family models exceed 40 perplexity beyond 10k tokens, while LongMamba keeps perplexity below 20 across the tested long-context range up to 60k. This gym scores a scaled Mamba2-130M replacement with the same metric direction.",
+      "weight": 0.4,
       "primary_metric": "avg_long_ppl",
       "metrics": {
         "avg_long_ppl": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Mean next-token perplexity over the slice's long-context lengths."
-        },
-        "worst_long_ppl": {
-          "higher_is_better": false,
-          "coefficient": 0.5,
-          "description": "Worst perplexity among the slice's context lengths, catching methods that improve only one visible length."
+          "description": "Paper-side value is the reported long-context perplexity boundary; reproduction-side value is mean next-token perplexity over the scaled long-context slice."
         },
         "long_ppl_gain_vs_baseline": {
           "higher_is_better": true,
           "coefficient": 0.7,
-          "description": "Reduction in mean long-context perplexity relative to the vanilla Mamba artifact on the same slice."
-        },
-        "ppl_degradation_ratio": {
-          "higher_is_better": false,
-          "coefficient": 0.3,
-          "description": "Ratio of worst to best perplexity across the slice's context lengths, measuring stability as context changes."
+          "description": "Reduction in long-context perplexity relative to the vanilla Mamba artifact on the same slice; paper-side value is the threshold-level gain implied by Figure 3."
         },
         "param_delta_M": {
           "higher_is_better": false,
@@ -40,18 +30,147 @@
         "vanilla_mamba_long_context": {
           "type": "baseline",
           "avg_long_ppl": 40.0,
-          "worst_long_ppl": 50.0,
           "long_ppl_gain_vs_baseline": 0.0,
-          "ppl_degradation_ratio": 1.6,
           "param_delta_M": 0.0,
           "weight_updates": 0.0
         },
         "longmamba_long_context": {
           "type": "proposed",
           "avg_long_ppl": 20.0,
-          "worst_long_ppl": 20.0,
           "long_ppl_gain_vs_baseline": 20.0,
-          "ppl_degradation_ratio": 1.1,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        }
+      }
+    },
+    "longbench_e_average_accuracy": {
+      "description": "LongBench-E average task accuracy from Table 2.",
+      "weight": 0.35,
+      "primary_metric": "avg_accuracy",
+      "metrics": {
+        "avg_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Average task accuracy in percent over the LongBench-E tasks reported by the paper."
+        },
+        "param_delta_M": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Additional parameter count relative to the corresponding vanilla checkpoint."
+        },
+        "weight_updates": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Pretrained weight-update steps; LongMamba is training-free."
+        }
+      },
+      "results": {
+        "vanilla_mamba_1_4b": {
+          "type": "baseline",
+          "avg_accuracy": 8.37,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "decimamba_mamba_1_4b": {
+          "type": "baseline",
+          "avg_accuracy": 13.38,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "longmamba_mamba_1_4b": {
+          "type": "proposed",
+          "avg_accuracy": 17.33,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "vanilla_mamba2_1_3b": {
+          "type": "baseline",
+          "avg_accuracy": 8.21,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "longmamba_mamba2_1_3b": {
+          "type": "proposed",
+          "avg_accuracy": 17.34,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "vanilla_zamba2_1_2b": {
+          "type": "baseline",
+          "avg_accuracy": 11.43,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "longmamba_zamba2_1_2b": {
+          "type": "proposed",
+          "avg_accuracy": 17.82,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        }
+      }
+    },
+    "ruler_zamba2_accuracy": {
+      "description": "RULER Zamba2-1.2B average accuracy and 32k S2 retrieval accuracy from Table 1.",
+      "weight": 0.25,
+      "primary_metric": "avg_accuracy",
+      "metrics": {
+        "avg_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Average task accuracy in percent at the specified RULER context length."
+        },
+        "s2_32k_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "S2 passkey retrieval accuracy in percent at 32k tokens."
+        },
+        "param_delta_M": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Additional parameter count relative to vanilla Zamba2-1.2B."
+        },
+        "weight_updates": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Pretrained weight-update steps; LongMamba is training-free."
+        }
+      },
+      "results": {
+        "vanilla_zamba2_16k": {
+          "type": "baseline",
+          "avg_accuracy": 7.0,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "longmamba_zamba2_16k": {
+          "type": "proposed",
+          "avg_accuracy": 31.58,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "vanilla_zamba2_24k": {
+          "type": "baseline",
+          "avg_accuracy": 7.04,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "longmamba_zamba2_24k": {
+          "type": "proposed",
+          "avg_accuracy": 22.22,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "vanilla_zamba2_32k": {
+          "type": "baseline",
+          "avg_accuracy": 2.72,
+          "s2_32k_accuracy": 0.0,
+          "param_delta_M": 0.0,
+          "weight_updates": 0.0
+        },
+        "longmamba_zamba2_32k": {
+          "type": "proposed",
+          "avg_accuracy": 13.83,
+          "s2_32k_accuracy": 73.0,
           "param_delta_M": 0.0,
           "weight_updates": 0.0
         }

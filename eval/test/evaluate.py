@@ -89,15 +89,6 @@ def slice_avg_ppl(metrics: dict[str, Any]) -> float:
     return sum(values) / len(values)
 
 
-def slice_worst_ppl(metrics: dict[str, Any]) -> float:
-    return max(float(metrics[f"ppl_{length}"]) for length in SLICE_CONTEXT_LENGTHS)
-
-
-def slice_degradation_ratio(metrics: dict[str, Any]) -> float:
-    values = [float(metrics[f"ppl_{length}"]) for length in SLICE_CONTEXT_LENGTHS]
-    return max(values) / min(values)
-
-
 def train_method_order(path: Path) -> list[str] | None:
     if not path.exists():
         return None
@@ -142,9 +133,7 @@ def build_scores(payload: dict[str, Any], method_order: list[str] | None) -> dic
         param_delta = float(metrics["param_count_M"]) - baseline_params
         scored_results[scored_name] = {
             "avg_long_ppl": slice_avg_ppl(metrics),
-            "worst_long_ppl": slice_worst_ppl(metrics),
             "long_ppl_gain_vs_baseline": baseline_avg - slice_avg_ppl(metrics),
-            "ppl_degradation_ratio": slice_degradation_ratio(metrics),
             "param_delta_M": param_delta,
             "weight_updates": float(metrics["weight_updates"]),
         }

@@ -49,7 +49,9 @@ Continuation audit fix: `scripts/download.sh` previously required an `hf` CLI th
 
 Job `46274860-9c4` reached model execution and recorded Mamba2 debug parameters, but failed in `method/longmamba_alignment.py` because the wrapper assumed the nested debug-record shape used by the official generation path. Direct forward returns a flat per-layer list, so the wrapper now handles both forms. The smoke job was also reduced to 2k/4k contexts to keep kernel compilation and runtime within the test queue limit.
 
-Final audit fix: `eval/evaluate_ppl.py` now writes every metric declared in `scoring/reference.json`, including worst long-context PPL, gain over the vanilla artifact, and context-length degradation ratio. `python validate.py --compare` passes after regenerating `scoring/scores.json`, `scores_train.json`, and `scores_test.json`.
+Final audit fix: `eval/evaluate_ppl.py` now writes every metric declared in the scaled PG19-style target, including gain over the vanilla artifact and the parameter/weight-update constraints. `python validate.py --compare` passes after regenerating `scoring/scores.json`, `scores_train.json`, and `scores_test.json`.
+
+Final packaging audit fix: `scoring/reference.json` separates exact paper-reported LongBench-E/RULER numbers from the scaled PG19-style replacement experiment and no longer uses invented worst-PPL or degradation-ratio proxy targets. The evaluator still scores the same saved method artifact, but only against metrics declared for the scaled PG19-style target.
 
 ## Deviations from Paper
 

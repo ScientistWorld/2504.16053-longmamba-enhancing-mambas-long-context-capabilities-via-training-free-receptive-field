@@ -10,7 +10,9 @@ Constraint metrics are parameter increase and weight updates. A valid inference-
 
 The baseline is the same Mamba-family checkpoint evaluated in its default inference mode. The proposed system is evaluated on the same text windows, target tokens, tokenizer, and checkpoint.
 
-The paper reports on PG19 that the default model's perplexity rises above 40 after the training-length regime, while the proposed context-extension system remains below 20 over much longer contexts. This reproduction uses those qualitative PG19 thresholds as reference targets and runs a scaled Mamba2-130M experiment.
+The paper reports on PG19 that the default model's perplexity rises above 40 after the training-length regime, while the proposed context-extension system remains below 20 over much longer contexts. The paper also reports exact LongBench-E and RULER task accuracies; those values are recorded in `scoring/reference.json`.
+
+This reproduction runs a scaled Mamba2-130M PG19-style replacement experiment. Its scores should be interpreted as evidence for the same core mechanism on a smaller checkpoint, not as a direct reproduction of the paper's 1.2B-1.4B benchmark tables.
 
 ## Evaluation Protocol
 

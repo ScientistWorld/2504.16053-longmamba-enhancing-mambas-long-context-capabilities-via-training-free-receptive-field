@@ -21,5 +21,10 @@
 - Checked download URLs, method/eval separation, train/test scoring artifacts, and from-scratch-facing documentation.
 - Improved reusable evaluation and documentation wording without changing the reproduced result.
 
+### [2026-06-13 00:10] - core_claim_plus
+- Audited scoring integrity with subagents and removed unsupported proxy metrics from the scaled PG19-style target.
+- Added exact paper-reported LongBench-E and RULER reference groups while keeping the current score artifact scoped to the scaled PG19-style reproduction.
+- Regenerated `scores.json`, `scores_train.json`, and `scores_test.json`; `python validate.py --compare` passes.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

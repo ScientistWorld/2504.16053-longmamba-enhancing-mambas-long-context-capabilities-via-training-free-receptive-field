@@ -7,6 +7,8 @@ Tests whether a Mamba-family language model maintains usable next-token predicti
 - **Metric:** `avg_long_ppl` (lower is better)
 - **How to run:** `bash scripts/method.sh`, or evaluate an existing artifact with `bash scripts/evaluate.sh`
 
+`scoring/reference.json` also records the paper-scale LongBench-E and RULER accuracy results. The packaged score artifact currently covers the scaled PG19-style replacement experiment.
+
 ## Constraint: no_parameter_growth
 
 Checks that the result does not come from increasing model capacity.
