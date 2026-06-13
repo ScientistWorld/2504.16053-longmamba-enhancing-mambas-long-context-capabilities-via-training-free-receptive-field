@@ -22,7 +22,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tokenizer", default="data/downloads/gpt-neox-20b-tokenizer")
     parser.add_argument("--align-suffix", default="longmamba-repro")
     parser.add_argument("--text", default="method/official_longmamba/subseq_lambada.txt")
-    parser.add_argument("--output", default="checkpoints/longmamba_outputs/ppl_results.json")
+    parser.add_argument("--output", default="checkpoints/ppl_outputs/ppl_results.json")
     parser.add_argument("--context-lengths", type=int, nargs="+", default=[2000, 4000, 8000, 12000])
     parser.add_argument("--target-tokens", type=int, default=128)
     parser.add_argument("--windows", type=int, default=3)

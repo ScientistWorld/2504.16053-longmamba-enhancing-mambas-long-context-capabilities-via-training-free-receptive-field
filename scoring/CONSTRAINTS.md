@@ -6,15 +6,15 @@ Use the provided Mamba2-130M checkpoint in `data/downloads/mamba2-130m` for this
 
 ## Data
 
-Use the provided text sources from the official LongMamba repository for calibration and evaluation unless adding a separate, clearly named experiment. Do not use evaluation text for supervised training or tune parameters on the target-token losses.
+Use the provided calibration and evaluation text sources bundled with this workspace unless adding a separate, clearly named experiment. Do not use evaluation text for supervised training or tune parameters on the target-token losses.
 
 ## Training
 
-Do not fine-tune, train adapters, or update pretrained weights for the main experiment. Methods may compute calibration statistics, lookup tables, masks, or other inference-time control data from the calibration text.
+Do not fine-tune, train adapters, or update pretrained weights for the main experiment. Methods may compute lightweight inference-time control data from the calibration text.
 
 ## Evaluation
 
-Keep the evaluator interface fixed: a method writes `checkpoints/longmamba_outputs/ppl_results.json`, and `scripts/evaluate.sh` reads that artifact without importing `method/`. Use the same context lengths, number of windows, target-token count, and tokenizer when comparing against the provided scores.
+Keep the evaluator interface fixed: a method writes `checkpoints/ppl_outputs/ppl_results.json`, and `scripts/evaluate.sh` reads that artifact without importing `method/`. Use the same context lengths, number of windows, target-token count, and tokenizer when comparing against the provided scores.
 
 ## Compliance Checklist
 

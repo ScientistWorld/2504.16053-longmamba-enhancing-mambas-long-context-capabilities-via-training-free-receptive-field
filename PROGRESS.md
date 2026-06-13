@@ -4,7 +4,7 @@
 
 The workspace now contains the official LongMamba code plus wrapper scripts for a scaled reproduction. The method path generates calibration alignment artifacts, runs vanilla Mamba2-130M and LongMamba on identical long-context PPL windows, and writes a JSON artifact for evaluation.
 
-The evaluator is method-agnostic: `scripts/evaluate.sh` calls only `eval/evaluate_ppl.py` and reads `checkpoints/longmamba_outputs/ppl_results.json`. The continuation audit tightened this evaluator so it validates the expected model, context lengths, target-token count, window count, theta, per-context NLL/PPL consistency, parameter counts, and weight-update flag before writing `scoring/scores.json`.
+The evaluator is method-agnostic: `scripts/evaluate.sh` calls only `eval/evaluate_ppl.py` and reads `checkpoints/ppl_outputs/ppl_results.json`. The continuation audit tightened this evaluator so it validates the expected model, context lengths, target-token count, window count, theta, per-context NLL/PPL consistency, parameter counts, and weight-update flag before writing `scoring/scores.json`.
 
 GPU job `ecb6a837-5c4` completed the scaled smoke pipeline end-to-end, including calibration artifact generation, vanilla inference, LongMamba inference, and score validation.
 

@@ -31,7 +31,7 @@ SCORED_NAME_MAP = {
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("method_args", nargs="*", help="Accepted for parity with scripts/evaluate.sh; ignored.")
-    parser.add_argument("--input", default="checkpoints/longmamba_outputs/ppl_results.json")
+    parser.add_argument("--input", default="checkpoints/ppl_outputs/ppl_results.json")
     parser.add_argument("--output", default="scoring/scores_test.json")
     parser.add_argument("--train-scores", default="scoring/scores_train.json")
     return parser.parse_args()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate LongMamba reproduction artifacts without importing method code."""
+"""Evaluate long-context perplexity artifacts without importing method code."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", default="checkpoints/longmamba_outputs/ppl_results.json")
+    parser.add_argument("--input", default="checkpoints/ppl_outputs/ppl_results.json")
     parser.add_argument("--output", default="scoring/scores.json")
     return parser.parse_args()
 
@@ -21,7 +21,10 @@ EXPECTED_TARGET_TOKENS = 128
 EXPECTED_WINDOWS = 3
 EXPECTED_MODEL = "mamba2-130m"
 BASELINE_ARTIFACT = "vanilla_mamba2_130m"
-LONGMAMBA_ARTIFACT = "longmamba_mamba2_130m"
+SCORED_NAME_MAP = {
+    "vanilla_mamba2_130m": "vanilla_mamba_long_context",
+    "longmamba_mamba2_130m": "longmamba_long_context",
+}
 
 
 def require(condition: bool, message: str) -> None:
@@ -65,45 +68,53 @@ def validate_method_metrics(name: str, metrics: dict) -> None:
     require(float(metrics.get("weight_updates", -1.0)) == 0.0, f"{name} reports nonzero weight updates")
 
 
+def normalize_method_name(artifact_name: str) -> str:
+    if artifact_name in SCORED_NAME_MAP:
+        return SCORED_NAME_MAP[artifact_name]
+    return "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in artifact_name).strip("_") or "unnamed_method"
+
+
+def is_auxiliary_sweep_entry(artifact_name: str) -> bool:
+    """Threshold-sweep artifacts are documented ablations, not primary methods."""
+    return "_theta_" in artifact_name
+
+
 def main() -> None:
     args = parse_args()
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
     validate_metadata(payload)
     results = payload["results"]
     require(BASELINE_ARTIFACT in results, f"missing {BASELINE_ARTIFACT}")
-    require(LONGMAMBA_ARTIFACT in results, f"missing {LONGMAMBA_ARTIFACT}")
 
     baseline_metrics = results[BASELINE_ARTIFACT]
-    longmamba_metrics = results[LONGMAMBA_ARTIFACT]
     validate_method_metrics(BASELINE_ARTIFACT, baseline_metrics)
-    validate_method_metrics(LONGMAMBA_ARTIFACT, longmamba_metrics)
 
     baseline_param_count = float(baseline_metrics["param_count_M"])
-    longmamba_param_count = float(longmamba_metrics["param_count_M"])
-    longmamba_param_delta = longmamba_param_count - baseline_param_count
 
     scores = {
         "experiments": {
             "pg19_style_long_context_ppl": {
-                "results": {
-                    "vanilla_mamba_long_context": {},
-                    "longmamba_long_context": {},
-                }
+                "results": {}
             }
         }
     }
     baseline_avg_long_ppl = recompute_avg_long_ppl(baseline_metrics)
-    method_map = {
-        "vanilla_mamba_long_context": (baseline_metrics, 0.0, baseline_avg_long_ppl),
-        "longmamba_long_context": (longmamba_metrics, longmamba_param_delta, baseline_avg_long_ppl),
-    }
-    for scored_name, (metrics, param_delta, baseline_avg) in method_map.items():
+    scored_artifacts = [
+        (artifact_name, metrics)
+        for artifact_name, metrics in results.items()
+        if artifact_name == BASELINE_ARTIFACT or not is_auxiliary_sweep_entry(artifact_name)
+    ]
+    require(scored_artifacts, "no scorable method artifacts found")
+    for artifact_name, metrics in scored_artifacts:
+        validate_method_metrics(artifact_name, metrics)
+        scored_name = normalize_method_name(artifact_name)
+        param_delta = float(metrics["param_count_M"]) - baseline_param_count
         ppls = long_context_ppls(metrics)
         avg_long_ppl = sum(ppls) / len(ppls)
         scores["experiments"]["pg19_style_long_context_ppl"]["results"][scored_name] = {
             "avg_long_ppl": avg_long_ppl,
             "worst_long_ppl": max(ppls),
-            "long_ppl_gain_vs_baseline": baseline_avg - avg_long_ppl,
+            "long_ppl_gain_vs_baseline": baseline_avg_long_ppl - avg_long_ppl,
             "ppl_degradation_ratio": max(ppls) / min(ppls),
             "param_delta_M": param_delta,
             "weight_updates": metrics["weight_updates"],

@@ -16,5 +16,10 @@
 - Tightened `eval/evaluate_ppl.py` so evaluation validates the artifact metadata and recomputes average long-context PPL from per-context NLL/PPL fields.
 - Restored `core_claim_plus` because the validated result covers multiple long-context settings, while secondary LongBench-E/RULER claims remain out of scope for this packaged run.
 
+### [2026-06-13 00:00] - core_claim_plus
+- Final verification confirmed the scaled core claim remains supported and `python validate.py --compare` passes.
+- Checked download URLs, method/eval separation, train/test scoring artifacts, and from-scratch-facing documentation.
+- Improved reusable evaluation and documentation wording without changing the reproduced result.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

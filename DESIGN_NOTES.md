@@ -5,7 +5,7 @@
 - Compared `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh`; both invoke their own slice directories and write `scores_train.json` / `scores_test.json`.
 - Checked for hardcoded method defaults; neither script uses a fixed `METHOD_NAME`.
 - Checked train/test leakage by grep; neither evaluator imports the other slice or imports `method/`.
-- Confirmed the evaluators read the method artifact at `checkpoints/longmamba_outputs/ppl_results.json` rather than regenerating the method inline.
+- Confirmed the evaluators read the method artifact at `checkpoints/ppl_outputs/ppl_results.json` rather than regenerating the method inline.
 - Confirmed no `scoring/scores_train.json` or `scoring/scores_test.json` stubs exist.
 - Ran `bash -n` on both train/test shell scripts.
 

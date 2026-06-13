@@ -6,11 +6,11 @@ This benchmark is about extending the usable context length of pretrained Mamba-
 
 ## Core Contribution Area
 
-Work should focus on inference-time or calibration-time improvements to SSM state dynamics, channel selection, update scheduling, decay control, or related mechanisms that affect how the recurrent state carries information over long sequences.
+Work should focus on inference-time or calibration-time improvements that help the fixed SSM language model preserve useful information over long sequences.
 
 ## Approach Scope
 
-In-bounds work may change how channels are identified, how update/decay decisions are made, how calibration statistics are estimated, or how context length is mapped to inference controls. It may also adjust lightweight inference-time state handling around the SSM block, provided the fixed Mamba-family model remains the sequence-processing backbone.
+In-bounds work may change lightweight inference controls, calibration procedures, or state-handling policies around the SSM backbone. The fixed Mamba-family model must remain the sequence-processing backbone, and the main experiment must remain training-free.
 
 ## Out of Bounds
 
