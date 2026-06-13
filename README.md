@@ -41,9 +41,9 @@ LongMamba extends the effective receptive field of pretrained Mamba models at in
 
 ## Approach
 
-The method first calibrates the pretrained model on representative text and records the state-space Delta values and transition parameters. It identifies global channels whose cumulative decay over the training-length context is large enough to indicate long-range memory.
+The method first calibrates the pretrained model on representative text and records the state-space Delta values and transition parameters. It identifies global channels using cumulative decay over the training-length context and a channel-selection threshold `theta`. In the paper, the authors calibrate from five Pile sequences, clamp extreme Delta values by a searched percentage, and build a per-channel lookup table `g(S)` at 1000-token intervals for target sequence lengths.
 
-For those global channels, LongMamba computes per-channel Delta thresholds for longer sequence lengths. During inference on a long sequence, tokens whose Delta falls below the threshold do not update or decay the selected channel state: the effective transition becomes identity and the input contribution becomes zero for that channel and token. Tokens above the threshold use the original Mamba update. This keeps the accumulated decay for long contexts closer to the decay seen at training length.
+For those global channels, LongMamba computes per-channel Delta thresholds for longer sequence lengths. During inference on a long sequence, tokens whose Delta falls below the threshold do not update or decay the selected channel state: the effective transition becomes identity and the input contribution becomes zero for that channel and token. Tokens above the threshold use the original Mamba update. This differs from DeciMamba-style token pruning because it filters state updates only for selected global channels rather than pruning tokens for all channels in later layers.
 
 ## Main Claims
 
@@ -63,7 +63,9 @@ Constraint metrics are parameter increase and weight updates. A valid inference-
 
 The baseline is the same Mamba-family checkpoint evaluated in its default inference mode. The proposed system is evaluated on the same text windows, target tokens, tokenizer, and checkpoint.
 
-The paper reports on PG19 that the default model's perplexity rises above 40 after the training-length regime, while the proposed context-extension system remains below 20 over much longer contexts. This reproduction uses those qualitative PG19 thresholds as reference targets and runs a scaled Mamba2-130M experiment.
+The paper reports on PG19 that the default model's perplexity rises above 40 after the training-length regime, while the proposed context-extension system remains below 20 over much longer contexts. The paper also reports exact LongBench-E and RULER task accuracies; those values are recorded in `scoring/reference.json`.
+
+This reproduction runs a scaled Mamba2-130M PG19-style replacement experiment. Its scores should be interpreted as evidence for the same core mechanism on a smaller checkpoint, not as a direct reproduction of the paper's 1.2B-1.4B benchmark tables.
 
 ## Evaluation Protocol
 
@@ -270,6 +272,38 @@ All compared methods must use the same checkpoint, text source, context lengths,
 - Final verification confirmed the scaled core claim remains supported and `python validate.py --compare` passes.
 - Checked download URLs, method/eval separation, train/test scoring artifacts, and from-scratch-facing documentation.
 - Improved reusable evaluation and documentation wording without changing the reproduced result.
+
+</details>
+
+### Iteration 9: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 22m | **GPU**: 0.0h
+- **Jobs**: 6 total (5 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 23:30] - core_claim_plus
+- Verified the packaged LongMamba reproduction with `python validate.py --compare`.
+- The method runs the paper's calibration-time global-channel identification and inference-time Delta-threshold filtering on Mamba2-130M.
+- Reproduced the core PG19-style long-context claim across 4k, 8k, and 12k contexts: average long-context PPL improved from 49.846 for vanilla Mamba2-130M to 27.335 with LongMamba, with no added parameters and no weight updates.
+- Also ran a scaled threshold sweep over theta values 0.075, 0.05, and 0.025; all remained better than the vanilla long-context baseline.
+
+### [2026-06-12 23:33] - core_claim_plus
+- Continuation audit found the implementation is a real scaled LongMamba reproduction, not a surrogate.
+- Fixed `scripts/download.sh` to use the Hugging Face Python API instead of an unavailable `hf` CLI.
+- Tightened `eval/evaluate_ppl.py` so evaluation validates the artifact metadata and recomputes average long-context PPL from per-context NLL/PPL fields.
+- Restored `core_claim_plus` because the validated result covers multiple long-context settings, while secondary LongBench-E/RULER claims remain out of scope for this packaged run.
+
+### [2026-06-13 00:00] - core_claim_plus
+- Final verification confirmed the scaled core claim remains supported and `python validate.py --compare` passes.
+- Checked download URLs, method/eval separation, train/test scoring artifacts, and from-scratch-facing documentation.
+- Improved reusable evaluation and documentation wording without changing the reproduced result.
+
+### [2026-06-13 00:10] - core_claim_plus
+- Audited scoring integrity with subagents and removed unsupported proxy metrics from the scaled PG19-style target.
+- Added exact paper-reported LongBench-E and RULER reference groups while keeping the current score artifact scoped to the scaled PG19-style reproduction.
+- Regenerated `scores.json`, `scores_train.json`, and `scores_test.json`; `python validate.py --compare` passes.
 
 </details>
 
