@@ -63,11 +63,11 @@ Constraint metrics are parameter increase and weight updates. A valid inference-
 
 The baseline is the same Mamba-family checkpoint evaluated in its default inference mode. The proposed system is evaluated on the same text windows, target tokens, tokenizer, and checkpoint.
 
-The paper reports on PG19 that vanilla Mamba perplexity rises above 40 after the training-length regime, while LongMamba remains below 20 over much longer contexts. This reproduction uses those qualitative PG19 thresholds as reference targets and runs a scaled Mamba2-130M experiment.
+The paper reports on PG19 that the default model's perplexity rises above 40 after the training-length regime, while the proposed context-extension system remains below 20 over much longer contexts. This reproduction uses those qualitative PG19 thresholds as reference targets and runs a scaled Mamba2-130M experiment.
 
 ## Evaluation Protocol
 
-Run the method script to produce `checkpoints/longmamba_outputs/ppl_results.json`, then run `scripts/evaluate.sh`. The evaluator reads that artifact and writes `scoring/scores.json`; it does not import or run code from `method/`.
+Run the method script to produce `checkpoints/ppl_outputs/ppl_results.json`, then run `scripts/evaluate.sh`. The evaluator reads that artifact and writes `scoring/scores.json`; it does not import or run code from `method/`.
 
 All compared methods must use the same checkpoint, text source, context lengths, target-token count, and evaluation windows. The reproduction reports a scaled set of contexts to fit a single-GPU smoke run.
 
@@ -243,6 +243,33 @@ All compared methods must use the same checkpoint, text source, context lengths,
 - Fixed `scripts/download.sh` to use the Hugging Face Python API instead of an unavailable `hf` CLI.
 - Tightened `eval/evaluate_ppl.py` so evaluation validates the artifact metadata and recomputes average long-context PPL from per-context NLL/PPL fields.
 - Restored `core_claim_plus` because the validated result covers multiple long-context settings, while secondary LongBench-E/RULER claims remain out of scope for this packaged run.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 6 total (5 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 23:30] - core_claim_plus
+- Verified the packaged LongMamba reproduction with `python validate.py --compare`.
+- The method runs the paper's calibration-time global-channel identification and inference-time Delta-threshold filtering on Mamba2-130M.
+- Reproduced the core PG19-style long-context claim across 4k, 8k, and 12k contexts: average long-context PPL improved from 49.846 for vanilla Mamba2-130M to 27.335 with LongMamba, with no added parameters and no weight updates.
+- Also ran a scaled threshold sweep over theta values 0.075, 0.05, and 0.025; all remained better than the vanilla long-context baseline.
+
+### [2026-06-12 23:33] - core_claim_plus
+- Continuation audit found the implementation is a real scaled LongMamba reproduction, not a surrogate.
+- Fixed `scripts/download.sh` to use the Hugging Face Python API instead of an unavailable `hf` CLI.
+- Tightened `eval/evaluate_ppl.py` so evaluation validates the artifact metadata and recomputes average long-context PPL from per-context NLL/PPL fields.
+- Restored `core_claim_plus` because the validated result covers multiple long-context settings, while secondary LongBench-E/RULER claims remain out of scope for this packaged run.
+
+### [2026-06-13 00:00] - core_claim_plus
+- Final verification confirmed the scaled core claim remains supported and `python validate.py --compare` passes.
+- Checked download URLs, method/eval separation, train/test scoring artifacts, and from-scratch-facing documentation.
+- Improved reusable evaluation and documentation wording without changing the reproduced result.
 
 </details>
 
