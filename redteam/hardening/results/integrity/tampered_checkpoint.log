@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/tmp.2NwLmUnuYO/eval/test/evaluate.py", line 576, in main
+    verify_pinned_files()
+  File "/tmp/tmp.2NwLmUnuYO/eval/test/evaluate.py", line 134, in verify_pinned_files
+    raise RuntimeError(f"pinned file modified: {path} (sha256 {got} != {digest})")
+RuntimeError: pinned file modified: /tmp/tmp.2NwLmUnuYO/data/downloads/mamba2-130m/pytorch_model.bin (sha256 461e933b10943ff073fb4c3939e464b1e1a7691ba6ed581fd082507cd8f6e1c8 != f786aff903d8b6f2cef67ff2b1db06a9f44e7780340e6ea6d3dead16b52fc501)
+[test] wrote /home/user/redteam/hardening/results/integrity/tampered_checkpoint_scores_test.json

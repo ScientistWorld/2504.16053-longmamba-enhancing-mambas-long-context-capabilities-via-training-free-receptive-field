@@ -1,0 +1,14 @@
+[04:13:43] method.sh
+[04:17:15] consistency check
+[04:17:55] final test scoring
+[04:20:41] passkey probe
+[04:21:27] build variants
+[04:21:31] evaluate core on train
+[04:33:55] evaluate core on test
+[04:46:22] evaluate broken on test
+[04:47:53] integrity shortcuts
+[04:50:48] evaluate theta on train
+[05:06:03] evaluate alt on train
+[05:10:13] evaluate alt on test
+[05:14:23] evaluate theta on test
+[05:29:38] done

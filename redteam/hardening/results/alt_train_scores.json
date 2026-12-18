@@ -1,0 +1,38 @@
+{
+  "experiments": {
+    "pg19_long_context_ppl": {
+      "_slice": "train",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "avg_long_ppl": 19.949623978309763,
+          "short_ctx_ppl": 18.67001025111513
+        },
+        "alt_calib_pg19val": {
+          "avg_long_ppl": 19.93770048896867,
+          "short_ctx_ppl": 18.67001025111513
+        },
+        "alt_calib_pile20": {
+          "avg_long_ppl": 21.398441812819538,
+          "short_ctx_ppl": 18.67001025111513
+        }
+      }
+    },
+    "long_range_passkey_retrieval": {
+      "_slice": "train",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "passkey_accuracy": 0.5208333488553762,
+          "passkey_answer_nll": 6.104335784912109
+        },
+        "alt_calib_pg19val": {
+          "passkey_accuracy": 5.72916679084301,
+          "passkey_answer_nll": 3.5808939933776855
+        },
+        "alt_calib_pile20": {
+          "passkey_accuracy": 15.625,
+          "passkey_answer_nll": 2.879305601119995
+        }
+      }
+    }
+  }
+}

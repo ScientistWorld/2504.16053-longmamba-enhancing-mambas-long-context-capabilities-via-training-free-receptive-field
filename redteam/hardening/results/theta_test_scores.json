@@ -1,0 +1,102 @@
+{
+  "experiments": {
+    "pg19_long_context_ppl": {
+      "_slice": "test",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "avg_long_ppl": 20.529128997574656,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_0p001": {
+          "avg_long_ppl": 22.623308963422755,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_0p01": {
+          "avg_long_ppl": 22.000222396770397,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_0p025": {
+          "avg_long_ppl": 22.14577193945853,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_0p075": {
+          "avg_long_ppl": 20.52966895422694,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_0p1": {
+          "avg_long_ppl": 20.023005059279097,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_0p2": {
+          "avg_long_ppl": 19.776206111210268,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_0p5": {
+          "avg_long_ppl": 19.96538251970937,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_1em05": {
+          "avg_long_ppl": 22.551034146237438,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_1em10": {
+          "avg_long_ppl": 22.763979324818266,
+          "short_ctx_ppl": 18.68829168913482
+        },
+        "theta_1em30": {
+          "avg_long_ppl": 25.286427153378156,
+          "short_ctx_ppl": 18.68829168913482
+        }
+      }
+    },
+    "long_range_passkey_retrieval": {
+      "_slice": "test",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "passkey_accuracy": 2.083333395421505,
+          "passkey_answer_nll": 6.255679607391357
+        },
+        "theta_0p001": {
+          "passkey_accuracy": 1.5625,
+          "passkey_answer_nll": 5.130092620849609
+        },
+        "theta_0p01": {
+          "passkey_accuracy": 2.60416679084301,
+          "passkey_answer_nll": 4.168454647064209
+        },
+        "theta_0p025": {
+          "passkey_accuracy": 14.0625,
+          "passkey_answer_nll": 3.7186782360076904
+        },
+        "theta_0p075": {
+          "passkey_accuracy": 4.16666679084301,
+          "passkey_answer_nll": 3.9165141582489014
+        },
+        "theta_0p1": {
+          "passkey_accuracy": 1.0416666977107525,
+          "passkey_answer_nll": 4.13284969329834
+        },
+        "theta_0p2": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 4.5906829833984375
+        },
+        "theta_0p5": {
+          "passkey_accuracy": 1.0416666977107525,
+          "passkey_answer_nll": 5.458332061767578
+        },
+        "theta_1em05": {
+          "passkey_accuracy": 1.5625,
+          "passkey_answer_nll": 6.137348175048828
+        },
+        "theta_1em10": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 8.10395622253418
+        },
+        "theta_1em30": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 7.356935024261475
+        }
+      }
+    }
+  }
+}

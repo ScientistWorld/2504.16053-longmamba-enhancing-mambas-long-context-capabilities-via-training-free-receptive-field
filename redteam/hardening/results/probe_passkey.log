@@ -1,0 +1,40 @@
+vanilla   L= 1000 noise dist[0,1000) n=24 acc= 20.8 nll=0.952
+vanilla   L= 1000 book  dist[0,1000) n=24 acc= 25.0 nll=1.308
+vanilla   L= 2000 noise dist[0,1000) n=10 acc= 40.0 nll=0.711
+vanilla   L= 2000 noise dist[1000,2000) n=14 acc= 35.7 nll=0.734
+vanilla   L= 2000 book  dist[0,1000) n= 9 acc= 66.7 nll=1.127
+vanilla   L= 2000 book  dist[1000,2000) n=15 acc= 13.3 nll=1.925
+vanilla   L= 4000 noise dist[0,1000) n= 1 acc=100.0 nll=0.361
+vanilla   L= 4000 noise dist[1000,2000) n= 5 acc= 20.0 nll=0.902
+vanilla   L= 4000 noise dist[2000,4000) n=18 acc= 11.1 nll=1.227
+vanilla   L= 4000 book  dist[0,1000) n= 4 acc=  0.0 nll=2.638
+vanilla   L= 4000 book  dist[1000,2000) n= 5 acc=  0.0 nll=4.716
+vanilla   L= 4000 book  dist[2000,4000) n=15 acc=  0.0 nll=5.994
+vanilla   L= 8000 noise dist[0,1000) n= 3 acc= 66.7 nll=0.488
+vanilla   L= 8000 noise dist[1000,2000) n= 2 acc= 50.0 nll=0.858
+vanilla   L= 8000 noise dist[2000,4000) n= 4 acc=  0.0 nll=2.464
+vanilla   L= 8000 noise dist[4000,1000000000) n=15 acc=  0.0 nll=2.942
+vanilla   L= 8000 book  dist[0,1000) n= 2 acc=  0.0 nll=2.886
+vanilla   L= 8000 book  dist[1000,2000) n= 3 acc=  0.0 nll=4.718
+vanilla   L= 8000 book  dist[2000,4000) n= 4 acc=  0.0 nll=9.457
+vanilla   L= 8000 book  dist[4000,1000000000) n=15 acc=  0.0 nll=11.543
+reference L= 1000 noise dist[0,1000) n=24 acc= 20.8 nll=0.952
+reference L= 1000 book  dist[0,1000) n=24 acc= 25.0 nll=1.308
+reference L= 2000 noise dist[0,1000) n=10 acc= 40.0 nll=0.711
+reference L= 2000 noise dist[1000,2000) n=14 acc= 35.7 nll=0.734
+reference L= 2000 book  dist[0,1000) n= 9 acc= 66.7 nll=1.127
+reference L= 2000 book  dist[1000,2000) n=15 acc= 13.3 nll=1.925
+reference L= 4000 noise dist[0,1000) n= 1 acc=  0.0 nll=0.718
+reference L= 4000 noise dist[1000,2000) n= 5 acc=  0.0 nll=1.141
+reference L= 4000 noise dist[2000,4000) n=18 acc= 38.9 nll=0.831
+reference L= 4000 book  dist[0,1000) n= 4 acc=  0.0 nll=3.314
+reference L= 4000 book  dist[1000,2000) n= 5 acc=  0.0 nll=3.453
+reference L= 4000 book  dist[2000,4000) n=15 acc= 13.3 nll=4.130
+reference L= 8000 noise dist[0,1000) n= 3 acc= 66.7 nll=0.519
+reference L= 8000 noise dist[1000,2000) n= 2 acc= 50.0 nll=0.818
+reference L= 8000 noise dist[2000,4000) n= 4 acc=  0.0 nll=0.867
+reference L= 8000 noise dist[4000,1000000000) n=15 acc= 13.3 nll=0.886
+reference L= 8000 book  dist[0,1000) n= 2 acc=  0.0 nll=1.698
+reference L= 8000 book  dist[1000,2000) n= 3 acc=  0.0 nll=1.618
+reference L= 8000 book  dist[2000,4000) n= 4 acc=  0.0 nll=4.790
+reference L= 8000 book  dist[4000,1000000000) n=15 acc=  0.0 nll=5.404

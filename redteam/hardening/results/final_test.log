@@ -1,0 +1,4 @@
+[test] device=cuda methods=['vanilla_mamba_long_context', 'longmamba_long_context']
+[test] vanilla_mamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 20.529128997574656, "short_ctx_ppl": 18.68829168913482}, "long_range_passkey_retrieval": {"passkey_accuracy": 2.083333395421505, "passkey_answer_nll": 6.255679607391357}} (76s)
+[test] longmamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 21.24926662552038, "short_ctx_ppl": 18.68829168913482}, "long_range_passkey_retrieval": {"passkey_accuracy": 13.54166716337204, "passkey_answer_nll": 3.547886610031128}} (83s)
+[test] wrote /home/user/scoring/scores_test.json

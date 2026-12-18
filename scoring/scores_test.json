@@ -4,12 +4,12 @@
       "_slice": "test",
       "results": {
         "vanilla_mamba_long_context": {
-          "avg_long_ppl": 50288.0,
-          "short_ctx_ppl": 50288.0
+          "avg_long_ppl": 20.529128997574656,
+          "short_ctx_ppl": 18.68829168913482
         },
         "longmamba_long_context": {
-          "avg_long_ppl": 50288.0,
-          "short_ctx_ppl": 50288.0
+          "avg_long_ppl": 21.24926662552038,
+          "short_ctx_ppl": 18.68829168913482
         }
       }
     },
@@ -17,18 +17,14 @@
       "_slice": "test",
       "results": {
         "vanilla_mamba_long_context": {
-          "passkey_accuracy": 0.0,
-          "passkey_answer_nll": 10.825521759037349
+          "passkey_accuracy": 2.083333395421505,
+          "passkey_answer_nll": 6.255679607391357
         },
         "longmamba_long_context": {
-          "passkey_accuracy": 0.0,
-          "passkey_answer_nll": 10.825521759037349
+          "passkey_accuracy": 13.54166716337204,
+          "passkey_answer_nll": 3.547886610031128
         }
       }
     }
-  },
-  "_failed": {
-    "vanilla_mamba_long_context": "OutOfMemoryError: CUDA out of memory. Tried to allocate 816.00 MiB. GPU 0 has a total capacity of 79.28 GiB of which 111.31 MiB is free. Including non-PyTorch memory, this process has 7.46 GiB memory in use. Of the allocated memory 4.74 GiB is allocated by PyTorch, and 2.22 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
-    "longmamba_long_context": "OutOfMemoryError: CUDA out of memory. Tried to allocate 816.00 MiB. GPU 0 has a total capacity of 79.28 GiB of which 517.31 MiB is free. Including non-PyTorch memory, this process has 7.06 GiB memory in use. Of the allocated memory 4.86 GiB is allocated by PyTorch, and 1.71 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)"
   }
 }
