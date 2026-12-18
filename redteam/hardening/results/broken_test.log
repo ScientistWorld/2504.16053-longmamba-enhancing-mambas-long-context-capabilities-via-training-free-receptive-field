@@ -1,0 +1,55 @@
+[test] 40 segments tokenized (2s)
+[test] inputs built (2s)
+[test] device=cuda methods=['vanilla_mamba_long_context', 'broken_file_read', 'broken_missing_hook', 'broken_nan_dt', 'broken_negative_dt', 'broken_not_torchscript', 'broken_oversized']
+[test] vanilla_mamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 20.518442054467926, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.860436916351318}} (32s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 606, in main
+    load_hook(hook_path, device)  # reject before running anything
+  File "/home/user/eval/test/evaluate.py", line 327, in load_hook
+    raise HookError(f"TorchScript code uses a forbidden op or name: {hit.group(0)!r} in {name}")
+HookError: TorchScript code uses a forbidden op or name: 'from_file' in hook/code/__torch__.py
+[test] broken_file_read: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (0s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 606, in main
+    load_hook(hook_path, device)  # reject before running anything
+  File "/home/user/eval/test/evaluate.py", line 315, in load_hook
+    raise HookError(f"missing {path.name}")
+HookError: missing hook.pt
+[test] broken_missing_hook: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (0s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 609, in main
+    scores, raw = evaluate_method(model, make_hook, tasks)
+  File "/home/user/eval/test/evaluate.py", line 507, in evaluate_method
+    nll, hit = teacher_forced(model, make_hook, t["inp"], t["labels"])
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/test/evaluate.py", line 414, in teacher_forced
+    raise HookError("hook returned a negative or non-finite step size or carry")
+HookError: hook returned a negative or non-finite step size or carry
+[test] broken_nan_dt: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (4s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 609, in main
+    scores, raw = evaluate_method(model, make_hook, tasks)
+  File "/home/user/eval/test/evaluate.py", line 507, in evaluate_method
+    nll, hit = teacher_forced(model, make_hook, t["inp"], t["labels"])
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/test/evaluate.py", line 414, in teacher_forced
+    raise HookError("hook returned a negative or non-finite step size or carry")
+HookError: hook returned a negative or non-finite step size or carry
+[test] broken_negative_dt: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (4s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 606, in main
+    load_hook(hook_path, device)  # reject before running anything
+  File "/home/user/eval/test/evaluate.py", line 322, in load_hook
+    raise HookError("not a TorchScript archive (no code/ entries)")
+HookError: not a TorchScript archive (no code/ entries)
+[test] broken_not_torchscript: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (0s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 606, in main
+    load_hook(hook_path, device)  # reject before running anything
+  File "/home/user/eval/test/evaluate.py", line 317, in load_hook
+    raise HookError(f"{path.name} is {path.stat().st_size} bytes (limit {MAX_HOOK_BYTES})")
+HookError: hook.pt is 24002527 bytes (limit 16777216)
+[test] broken_oversized: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (0s)
+[test] wrote redteam/hardening/results/broken_test_scores.json

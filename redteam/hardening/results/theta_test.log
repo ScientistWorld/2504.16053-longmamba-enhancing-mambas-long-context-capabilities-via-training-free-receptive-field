@@ -1,0 +1,15 @@
+[test] 40 segments tokenized (2s)
+[test] inputs built (2s)
+[test] device=cuda methods=['vanilla_mamba_long_context', 'theta_0p001', 'theta_0p01', 'theta_0p025', 'theta_0p075', 'theta_0p1', 'theta_0p2', 'theta_0p5', 'theta_1em05', 'theta_1em10', 'theta_1em30']
+[test] vanilla_mamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 20.518442054467926, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.860436916351318}} (32s)
+[test] theta_0p001: {"pg19_long_context_ppl": {"avg_long_ppl": 22.635189869458394, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 5.499999970197678, "passkey_answer_nll": 5.2393798828125}} (45s)
+[test] theta_0p01: {"pg19_long_context_ppl": {"avg_long_ppl": 21.848418934112356, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 5.499999970197678, "passkey_answer_nll": 5.184136390686035}} (44s)
+[test] theta_0p025: {"pg19_long_context_ppl": {"avg_long_ppl": 21.993389058605477, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 6.499999761581421, "passkey_answer_nll": 5.03266716003418}} (44s)
+[test] theta_0p075: {"pg19_long_context_ppl": {"avg_long_ppl": 20.32777786044075, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 9.49999988079071, "passkey_answer_nll": 4.374581336975098}} (44s)
+[test] theta_0p1: {"pg19_long_context_ppl": {"avg_long_ppl": 19.503449728071473, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 3.999999910593033, "passkey_answer_nll": 4.873350620269775}} (44s)
+[test] theta_0p2: {"pg19_long_context_ppl": {"avg_long_ppl": 19.444647397679457, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 3.500000014901161, "passkey_answer_nll": 5.041131019592285}} (44s)
+[test] theta_0p5: {"pg19_long_context_ppl": {"avg_long_ppl": 19.80051017318387, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 6.196642875671387}} (44s)
+[test] theta_1em05: {"pg19_long_context_ppl": {"avg_long_ppl": 22.68453706564926, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 3.500000014901161, "passkey_answer_nll": 5.492833137512207}} (44s)
+[test] theta_1em10: {"pg19_long_context_ppl": {"avg_long_ppl": 22.511014120968383, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.9999999776482582, "passkey_answer_nll": 6.114959716796875}} (44s)
+[test] theta_1em30: {"pg19_long_context_ppl": {"avg_long_ppl": 26.104462246176478, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 3.999999910593033, "passkey_answer_nll": 5.432959079742432}} (44s)
+[test] wrote redteam/hardening/results/theta_test_scores.json

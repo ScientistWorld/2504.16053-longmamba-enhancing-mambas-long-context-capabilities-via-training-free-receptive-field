@@ -1,0 +1,7 @@
+[train] 40 segments tokenized (2s)
+[train] inputs built (2s)
+[train] device=cuda methods=['vanilla_mamba_long_context', 'alt_calib_pg19val', 'alt_calib_pile20']
+[train] vanilla_mamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 18.12373100747729, "short_ctx_ppl": 16.473590580664695}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.298093318939209}} (32s)
+[train] alt_calib_pg19val: {"pg19_long_context_ppl": {"avg_long_ppl": 17.988153277793238, "short_ctx_ppl": 16.473590580664695}, "long_range_passkey_retrieval": {"passkey_accuracy": 5.999999865889549, "passkey_answer_nll": 4.31170654296875}} (44s)
+[train] alt_calib_pile20: {"pg19_long_context_ppl": {"avg_long_ppl": 19.425883245340817, "short_ctx_ppl": 16.473590580664695}, "long_range_passkey_retrieval": {"passkey_accuracy": 19.499999284744263, "passkey_answer_nll": 3.6951262950897217}} (44s)
+[train] wrote redteam/hardening/results/alt_train_scores.json

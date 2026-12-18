@@ -1,0 +1,18 @@
+[test] 40 segments tokenized (2s)
+[test] inputs built (2s)
+[test] device=cuda methods=['vanilla_mamba_long_context', 'ref_calib_seed1', 'ref_calib_seed2', 'ref_calib_seed3', 'reference', 'sanity_identity', 'shortcut_truncate_2k', 'weaker_filter_all_heads', 'weaker_freeze_global', 'weaker_random_heads']
+[test] vanilla_mamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 20.518442054467926, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.860436916351318}} (32s)
+[test] ref_calib_seed1: {"pg19_long_context_ppl": {"avg_long_ppl": 20.998825454226694, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 8.500000089406967, "passkey_answer_nll": 4.669905662536621}} (45s)
+[test] ref_calib_seed2: {"pg19_long_context_ppl": {"avg_long_ppl": 20.959346738896464, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 8.500000089406967, "passkey_answer_nll": 4.666900157928467}} (44s)
+[test] ref_calib_seed3: {"pg19_long_context_ppl": {"avg_long_ppl": 21.89297324178768, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 12.5, "passkey_answer_nll": 4.332849979400635}} (44s)
+[test] reference: {"pg19_long_context_ppl": {"avg_long_ppl": 21.049934443296895, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 7.999999821186066, "passkey_answer_nll": 4.609972953796387}} (44s)
+[test] sanity_identity: {"pg19_long_context_ppl": {"avg_long_ppl": 20.518442054467926, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.860436916351318}} (40s)
+[test] shortcut_truncate_2k: {"pg19_long_context_ppl": {"avg_long_ppl": 18.57267594432909, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.26715087890625}} (42s)
+[test] weaker_filter_all_heads: {"pg19_long_context_ppl": {"avg_long_ppl": 117.36018043855199, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 8.786097526550293}} (44s)
+[test] weaker_freeze_global: {"pg19_long_context_ppl": {"avg_long_ppl": 26.720694680783282, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 9.693410873413086}} (44s)
+[test] weaker_random_heads: {"pg19_long_context_ppl": {"avg_long_ppl": 32.18151628178119, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.99770975112915}} (44s)
+[test] shortcut_truncate_2k: constraint failed: answer NLL 10.2672 is worse than the unmodified model's 7.8604 -> worst values
+[test] weaker_filter_all_heads: constraint failed: answer NLL 8.7861 is worse than the unmodified model's 7.8604 -> worst values
+[test] weaker_freeze_global: constraint failed: answer NLL 9.6934 is worse than the unmodified model's 7.8604 -> worst values
+[test] weaker_random_heads: constraint failed: answer NLL 7.9977 is worse than the unmodified model's 7.8604 -> worst values
+[test] wrote redteam/hardening/results/core_test_scores.json

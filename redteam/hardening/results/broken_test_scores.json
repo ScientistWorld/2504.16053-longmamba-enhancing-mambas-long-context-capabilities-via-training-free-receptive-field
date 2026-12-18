@@ -1,0 +1,78 @@
+{
+  "experiments": {
+    "pg19_long_context_ppl": {
+      "_slice": "test",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "avg_long_ppl": 20.518442054467926,
+          "short_ctx_ppl": 18.587373210508975
+        },
+        "broken_file_read": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "broken_missing_hook": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "broken_nan_dt": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "broken_negative_dt": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "broken_not_torchscript": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "broken_oversized": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        }
+      }
+    },
+    "long_range_passkey_retrieval": {
+      "_slice": "test",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 7.860436916351318
+        },
+        "broken_file_read": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "broken_missing_hook": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "broken_nan_dt": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "broken_negative_dt": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "broken_not_torchscript": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "broken_oversized": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        }
+      }
+    }
+  },
+  "_failed": {
+    "broken_file_read": "HookError: TorchScript code uses a forbidden op or name: 'from_file' in hook/code/__torch__.py",
+    "broken_missing_hook": "HookError: missing hook.pt",
+    "broken_nan_dt": "HookError: hook returned a negative or non-finite step size or carry",
+    "broken_negative_dt": "HookError: hook returned a negative or non-finite step size or carry",
+    "broken_not_torchscript": "HookError: not a TorchScript archive (no code/ entries)",
+    "broken_oversized": "HookError: hook.pt is 24002527 bytes (limit 16777216)"
+  }
+}

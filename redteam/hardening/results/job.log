@@ -1,0 +1,14 @@
+[11:20:50] preflight
+[11:21:05] method.sh
+[11:23:21] consistency check
+[11:23:58] final test scoring
+[11:25:26] build variants
+[11:25:31] evaluate core on train
+[11:32:47] evaluate core on test
+[11:40:00] evaluate broken on test
+[11:40:48] integrity shortcuts
+[11:42:22] evaluate theta on train
+[11:50:28] evaluate theta on test
+[11:58:32] evaluate alt on train
+[12:00:41] evaluate alt on test
+[12:02:50] done

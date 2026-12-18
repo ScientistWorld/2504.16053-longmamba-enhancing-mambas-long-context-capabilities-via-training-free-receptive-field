@@ -1,0 +1,30 @@
+{
+  "experiments": {
+    "pg19_long_context_ppl": {
+      "_slice": "train",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "avg_long_ppl": 18.12373100747729,
+          "short_ctx_ppl": 16.473590580664695
+        },
+        "longmamba_long_context": {
+          "avg_long_ppl": 19.00437181946813,
+          "short_ctx_ppl": 16.473590580664695
+        }
+      }
+    },
+    "long_range_passkey_retrieval": {
+      "_slice": "train",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 7.298093318939209
+        },
+        "longmamba_long_context": {
+          "passkey_accuracy": 14.999999105930328,
+          "passkey_answer_nll": 3.9812734127044678
+        }
+      }
+    }
+  }
+}

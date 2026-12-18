@@ -1,0 +1,6 @@
+[test] 40 segments tokenized (2s)
+[test] inputs built (2s)
+[test] device=cuda methods=['vanilla_mamba_long_context', 'longmamba_long_context']
+[test] vanilla_mamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 20.518442054467926, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.860436916351318}} (32s)
+[test] longmamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 21.049934443296895, "short_ctx_ppl": 18.587373210508975}, "long_range_passkey_retrieval": {"passkey_accuracy": 7.999999821186066, "passkey_answer_nll": 4.609972953796387}} (45s)
+[test] wrote /home/user/scoring/scores_test.json

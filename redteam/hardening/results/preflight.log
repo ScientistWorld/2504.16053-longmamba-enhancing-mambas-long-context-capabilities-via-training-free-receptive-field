@@ -1,0 +1,12 @@
+[    0.8s] cuda ready on cuda
+[    1.1s] train: pinned files ok
+[    1.4s] train: 40 segments loaded
+[    3.0s] train: tokenized, min tokens 22638
+[    3.2s] train: inputs built: 2000:(40, 2000), 4000:(40, 4000), 6000:(40, 6000), 8000:(40, 8000), 12000:(40, 12000), 16000:(40, 16000)
+[    3.8s] model loaded
+[    7.4s] teacher-forced 4 x 4000 ok, mean nll 3.173
+[    7.7s] test: pinned files ok
+[    7.7s] test: 40 segments loaded
+[    9.3s] test: tokenized, min tokens 22553
+[    9.4s] test: inputs built: 2000:(40, 2000), 4000:(40, 4000), 6000:(40, 6000), 8000:(40, 8000), 12000:(40, 12000), 16000:(40, 16000)
+[    9.4s] preflight done

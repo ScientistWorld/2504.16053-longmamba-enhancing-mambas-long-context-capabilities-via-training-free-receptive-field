@@ -1,0 +1,35 @@
+/home/user/method/official_longmamba/mamba_ssm/ops/selective_scan_interface.py:170: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  def forward(ctx, xz, conv1d_weight, conv1d_bias, x_proj_weight, delta_proj_weight,
+/home/user/method/official_longmamba/mamba_ssm/ops/selective_scan_interface.py:248: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, dout):
+/home/user/method/official_longmamba/mamba_ssm/ops/triton/layer_norm.py:986: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  def forward(
+/home/user/method/official_longmamba/mamba_ssm/ops/triton/layer_norm.py:1045: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, dout, *args):
+/home/user/method/official_longmamba/mamba_ssm/distributed/tensor_parallel.py:26: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  def forward(ctx, x, weight, bias, process_group=None, sequence_parallel=True):
+/home/user/method/official_longmamba/mamba_ssm/distributed/tensor_parallel.py:62: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output):
+/home/user/method/official_longmamba/mamba_ssm/ops/triton/ssd_combined.py:741: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  def forward(ctx, zxbcdt, conv1d_weight, conv1d_bias, dt_bias, A, D, chunk_size, initial_states=None, seq_idx=None, dt_limit=(0.0, float("inf")), return_final_states=False, activation="silu",
+/home/user/method/official_longmamba/mamba_ssm/ops/triton/ssd_combined.py:819: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, dout, *args):
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+{'model_arch': 'vanilla', 'base_model': '/home/user/data/downloads/mamba2-130m', 'save_para4debug': False, 'seed': 123, 'b': 1.0, 'c': 0.05, 'longbench_dataset': 'none', 'leval_dataset': 'none', 'deci_dataset': 'none', 'our_method': 'dt_thre', 'model_device': 'cuda:0', 'align_path': 'mamba2-130m-longmamba-repro'}
+loading model from checkpoint: /home/user/data/downloads/mamba2-130m
+/home/user/method/official_longmamba/mamba_ssm/utils/hf.py:18: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(resolved_archive_file, map_location=mapped_device)
+{'L': 4000, 'start': 0, 'arch': 'vanilla', 'official_nll': 2.568847894668579, 'gym_nll': 2.569084405899048, 'abs_diff': 0.00023651123046875}
+/home/user/method/official_longmamba/mamba_ssm/modules/mamba2.py:245: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  tA_prod = torch.load(tA_prod_path, map_location=dt.device)
+/home/user/method/official_longmamba/mamba_ssm/modules/mamba2.py:257: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  dt_thre_all = torch.load(dt_thre_path, map_location=dt.device)
+{'L': 4000, 'start': 0, 'arch': 'ours', 'official_nll': 2.587001085281372, 'gym_nll': 2.588582992553711, 'abs_diff': 0.0015819072723388672}
+{'L': 4000, 'start': 5000, 'arch': 'vanilla', 'official_nll': 2.942648410797119, 'gym_nll': 2.9426662921905518, 'abs_diff': 1.7881393432617188e-05}
+{'L': 4000, 'start': 5000, 'arch': 'ours', 'official_nll': 2.9779775142669678, 'gym_nll': 2.9778974056243896, 'abs_diff': 8.0108642578125e-05}
+{'L': 8000, 'start': 0, 'arch': 'vanilla', 'official_nll': 2.3035120964050293, 'gym_nll': 2.3051602840423584, 'abs_diff': 0.0016481876373291016}
+{'L': 8000, 'start': 0, 'arch': 'ours', 'official_nll': 2.327983856201172, 'gym_nll': 2.3238143920898438, 'abs_diff': 0.004169464111328125}
+{'L': 16000, 'start': 1000, 'arch': 'vanilla', 'official_nll': 3.5081801414489746, 'gym_nll': 3.508627414703369, 'abs_diff': 0.00044727325439453125}
+{'L': 16000, 'start': 1000, 'arch': 'ours', 'official_nll': 3.5491836071014404, 'gym_nll': 3.549919605255127, 'abs_diff': 0.0007359981536865234}
+max |official - gym| NLL: 0.004169464111328125

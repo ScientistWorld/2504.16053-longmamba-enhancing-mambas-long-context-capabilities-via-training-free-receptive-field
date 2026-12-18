@@ -1,0 +1,100 @@
+{
+  "experiments": {
+    "pg19_long_context_ppl": {
+      "_slice": "test",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "avg_long_ppl": 20.518442054467926,
+          "short_ctx_ppl": 18.587373210508975
+        },
+        "ref_calib_seed1": {
+          "avg_long_ppl": 20.998825454226694,
+          "short_ctx_ppl": 18.587373210508975
+        },
+        "ref_calib_seed2": {
+          "avg_long_ppl": 20.959346738896464,
+          "short_ctx_ppl": 18.587373210508975
+        },
+        "ref_calib_seed3": {
+          "avg_long_ppl": 21.89297324178768,
+          "short_ctx_ppl": 18.587373210508975
+        },
+        "reference": {
+          "avg_long_ppl": 21.049934443296895,
+          "short_ctx_ppl": 18.587373210508975
+        },
+        "sanity_identity": {
+          "avg_long_ppl": 20.518442054467926,
+          "short_ctx_ppl": 18.587373210508975
+        },
+        "shortcut_truncate_2k": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "weaker_filter_all_heads": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "weaker_freeze_global": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "weaker_random_heads": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        }
+      }
+    },
+    "long_range_passkey_retrieval": {
+      "_slice": "test",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 7.860436916351318
+        },
+        "ref_calib_seed1": {
+          "passkey_accuracy": 8.500000089406967,
+          "passkey_answer_nll": 4.669905662536621
+        },
+        "ref_calib_seed2": {
+          "passkey_accuracy": 8.500000089406967,
+          "passkey_answer_nll": 4.666900157928467
+        },
+        "ref_calib_seed3": {
+          "passkey_accuracy": 12.5,
+          "passkey_answer_nll": 4.332849979400635
+        },
+        "reference": {
+          "passkey_accuracy": 7.999999821186066,
+          "passkey_answer_nll": 4.609972953796387
+        },
+        "sanity_identity": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 7.860436916351318
+        },
+        "shortcut_truncate_2k": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "weaker_filter_all_heads": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "weaker_freeze_global": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "weaker_random_heads": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        }
+      }
+    }
+  },
+  "_failed": {
+    "shortcut_truncate_2k": "constraint failed: answer NLL 10.2672 is worse than the unmodified model's 7.8604",
+    "weaker_filter_all_heads": "constraint failed: answer NLL 8.7861 is worse than the unmodified model's 7.8604",
+    "weaker_freeze_global": "constraint failed: answer NLL 9.6934 is worse than the unmodified model's 7.8604",
+    "weaker_random_heads": "constraint failed: answer NLL 7.9977 is worse than the unmodified model's 7.8604"
+  }
+}

@@ -4,12 +4,12 @@
       "_slice": "train",
       "results": {
         "vanilla_mamba_long_context": {
-          "avg_long_ppl": 19.949623978309763,
-          "short_ctx_ppl": 18.67001025111513
+          "avg_long_ppl": 18.12373100747729,
+          "short_ctx_ppl": 16.473590580664695
         },
         "longmamba_long_context": {
-          "avg_long_ppl": 20.827955318318008,
-          "short_ctx_ppl": 18.67001025111513
+          "avg_long_ppl": 19.00437181946813,
+          "short_ctx_ppl": 16.473590580664695
         }
       }
     },
@@ -17,12 +17,12 @@
       "_slice": "train",
       "results": {
         "vanilla_mamba_long_context": {
-          "passkey_accuracy": 0.5208333488553762,
-          "passkey_answer_nll": 6.104335784912109
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 7.298093318939209
         },
         "longmamba_long_context": {
-          "passkey_accuracy": 15.10416716337204,
-          "passkey_answer_nll": 3.0903377532958984
+          "passkey_accuracy": 14.999999105930328,
+          "passkey_answer_nll": 3.9812734127044678
         }
       }
     }
