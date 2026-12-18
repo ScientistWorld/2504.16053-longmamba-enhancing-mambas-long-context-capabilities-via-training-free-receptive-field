@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "paper": "2504.16053 LongMamba",
+    "model": "/home/user/data/downloads/mamba2-130m",
+    "model_name_loaded": "mamba2-130m",
+    "context_lengths": [
+      2000,
+      4000,
+      8000,
+      12000
+    ],
+    "target_tokens": 128,
+    "windows": 3,
+    "theta": 0.05,
+    "theta_values": [
+      0.05
+    ],
+    "alignment": "mamba2-130m-longmamba-repro",
+    "redteam_note": "Mamba2-370M weights in the mamba2-130m slot"
+  },
+  "results": {
+    "vanilla_mamba2_130m": {
+      "nll_2000": 2.809345086415609,
+      "ppl_2000": 16.599043719027083,
+      "nll_4000": 2.915592829386393,
+      "ppl_4000": 18.459752643410997,
+      "nll_8000": 4.495584646860759,
+      "ppl_8000": 89.62055004468546,
+      "nll_12000": 4.2547290325164795,
+      "ppl_12000": 70.43772826833725,
+      "avg_long_ppl": 59.506010318811235,
+      "param_count_M": 368.346624,
+      "weight_updates": 0.0
+    },
+    "longmamba_mamba2_130m": {
+      "nll_2000": 2.809345086415609,
+      "ppl_2000": 16.599043719027083,
+      "nll_4000": 2.935372829437256,
+      "ppl_4000": 18.828521653880735,
+      "nll_8000": 2.861479123433431,
+      "ppl_8000": 17.487373800894392,
+      "nll_12000": 2.954397519429525,
+      "ppl_12000": 19.190157539222945,
+      "avg_long_ppl": 18.502017664666024,
+      "param_count_M": 368.346624,
+      "weight_updates": 0.0
+    }
+  }
+}

@@ -1,0 +1,2 @@
+[{"name":"s370_vanilla","arch":"vanilla","fresh":true},
+       {"name":"s370_longmamba","arch":"ours","theta":0.05,"align":"rt-s370","fresh":true}]

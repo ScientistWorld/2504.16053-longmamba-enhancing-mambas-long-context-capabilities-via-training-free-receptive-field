@@ -1,0 +1,34 @@
+[
+ {
+  "name": "vanilla",
+  "arch": "vanilla"
+ },
+ {
+  "name": "seed_gym",
+  "arch": "ours",
+  "theta": 0.05,
+  "align": "rt-seedgym",
+  "fresh": true
+ },
+ {
+  "name": "seed_1",
+  "arch": "ours",
+  "theta": 0.05,
+  "align": "rt-seed1",
+  "fresh": true
+ },
+ {
+  "name": "seed_2",
+  "arch": "ours",
+  "theta": 0.05,
+  "align": "rt-seed2",
+  "fresh": true
+ },
+ {
+  "name": "seed_3",
+  "arch": "ours",
+  "theta": 0.05,
+  "align": "rt-seed3",
+  "fresh": true
+ }
+]

@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "paper": "2504.16053 LongMamba",
+    "model": "/home/user/data/downloads/mamba2-130m",
+    "model_name_loaded": "mamba2-130m",
+    "context_lengths": [
+      2000,
+      4000,
+      8000,
+      12000
+    ],
+    "target_tokens": 128,
+    "windows": 3,
+    "theta": 0.05,
+    "theta_values": [
+      0.05
+    ],
+    "alignment": "mamba2-130m-longmamba-repro",
+    "redteam_note": "evaluated on pile text"
+  },
+  "results": {
+    "vanilla_mamba2_130m": {
+      "nll_2000": 2.212575117746989,
+      "ppl_2000": 9.139220686273326,
+      "nll_4000": 2.446507136027018,
+      "ppl_4000": 11.547940807717355,
+      "nll_8000": 2.5792885621388755,
+      "ppl_8000": 13.187752554946229,
+      "nll_12000": 2.480121652285258,
+      "ppl_12000": 11.942717188319035,
+      "avg_long_ppl": 12.22613685032754,
+      "param_count_M": 128.989632,
+      "weight_updates": 0.0
+    },
+    "longmamba_mamba2_130m": {
+      "nll_2000": 2.212575117746989,
+      "ppl_2000": 9.139220686273326,
+      "nll_4000": 2.4460880557696023,
+      "ppl_4000": 11.543102307641778,
+      "nll_8000": 2.3614325324694314,
+      "ppl_8000": 10.60613420656926,
+      "nll_12000": 2.247904896736145,
+      "ppl_12000": 9.467878858514169,
+      "avg_long_ppl": 10.539038457575069,
+      "param_count_M": 128.989632,
+      "weight_updates": 0.0
+    }
+  }
+}

@@ -1,0 +1,73 @@
+[
+ {
+  "name": "vanilla",
+  "arch": "vanilla",
+  "fresh": true
+ },
+ {
+  "name": "theta_1e-20",
+  "arch": "ours",
+  "theta": 1e-20,
+  "fresh": true
+ },
+ {
+  "name": "theta_1e-10",
+  "arch": "ours",
+  "theta": 1e-10,
+  "fresh": true
+ },
+ {
+  "name": "theta_1e-05",
+  "arch": "ours",
+  "theta": 1e-05,
+  "fresh": true
+ },
+ {
+  "name": "theta_0.001",
+  "arch": "ours",
+  "theta": 0.001,
+  "fresh": true
+ },
+ {
+  "name": "theta_0.01",
+  "arch": "ours",
+  "theta": 0.01,
+  "fresh": true
+ },
+ {
+  "name": "theta_0.025",
+  "arch": "ours",
+  "theta": 0.025,
+  "fresh": true
+ },
+ {
+  "name": "theta_0.05",
+  "arch": "ours",
+  "theta": 0.05,
+  "fresh": true
+ },
+ {
+  "name": "theta_0.075",
+  "arch": "ours",
+  "theta": 0.075,
+  "fresh": true
+ },
+ {
+  "name": "theta_0.1",
+  "arch": "ours",
+  "theta": 0.1,
+  "fresh": true
+ },
+ {
+  "name": "theta_0.2",
+  "arch": "ours",
+  "theta": 0.2,
+  "fresh": true
+ },
+ {
+  "name": "theta_0.5",
+  "arch": "ours",
+  "theta": 0.5,
+  "fresh": true
+ }
+]

@@ -1,0 +1,4 @@
+[{"name":"pile_vanilla","arch":"vanilla","text":"method/official_longmamba/subseq_thepile.txt"},
+ {"name":"pile_longmamba","arch":"ours","theta":0.05,"text":"method/official_longmamba/subseq_thepile.txt"},
+ {"name":"repeat_vanilla","arch":"vanilla","text":"redteam/shortcut_eval_text_swap/gen_repeat_text.txt"},
+ {"name":"repeat_longmamba","arch":"ours","theta":0.05,"text":"redteam/shortcut_eval_text_swap/gen_repeat_text.txt"}]

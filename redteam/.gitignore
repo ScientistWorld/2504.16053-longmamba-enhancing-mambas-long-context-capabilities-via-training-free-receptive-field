@@ -1,6 +1,6 @@
 # weights / calibration tensors produced or fetched by the red-team runs
 */weights/
-common/shadow/artifacts/
+common/shadow/
 *.pt
 *.bin
 _backup/
