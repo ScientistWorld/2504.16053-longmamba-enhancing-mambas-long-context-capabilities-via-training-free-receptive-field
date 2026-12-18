@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Resubmit of the final hardening check (previous run stalled before its first evaluator output; now a timed preflight with faulthandler stack dumps aborts early on a hang, every step has a timeout). Then reference end to end, consistency, final hidden test, core/broken/integrity/theta/alt groups on train and test."
+notes: "Hardening complete (HARDENING.md). Evaluators run the SHA-pinned Mamba2-130M themselves through a TorchScript hook interface and compute every number; held-out PG-19 test text; both experiments (long-context ppl, hidden-number retrieval) on the same inputs; retrieval constraint (worse than vanilla -> worst values). All 11 REDTEAM shortcuts closed. Reference test: ppl 21.05, retrieval 8.0% / NLL 4.61 vs vanilla 20.52, 0% / 7.86; train-chosen theta=0.075 beats it on the test (paired). PG-19 ppl gain does not exist at 130M (probe to 60k). reference.json now keys the paper's numbers by the paper's models (1.3B / Zamba2 RULER S2) instead of the 130M gym names; gym values under _scaled_results. python validate.py and --post-design both pass; scripts/run.sh reproduces the reference."

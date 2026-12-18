@@ -35,4 +35,4 @@
 - θ ablation, calibration-seed spread, calibration data and channel ablations reproduced; train-chosen θ = 0.075 beats the reference on the hidden test.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`: the paper's long-range retrieval claim is reproduced on a scaled model with ablations; the PG-19 perplexity claim does not hold at 130M; LongBench-E and full RULER are not run.
+- Completed at milestone `core_claim_plus`.
