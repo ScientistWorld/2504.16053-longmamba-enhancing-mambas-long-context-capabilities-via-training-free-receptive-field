@@ -1,0 +1,19 @@
+A: 24 validation books with >= 60001 tokens
+Traceback (most recent call last):
+  File "/home/user/redteam/hardening/probe_design.py", line 119, in <module>
+    main()
+  File "/home/user/redteam/hardening/probe_design.py", line 91, in main
+    nll, _ = ev.teacher_forced(model, maker(path, device), inp, targets)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/train/evaluate.py", line 417, in teacher_forced
+    state = merge_states([model.prefill(inp[i : min(g1, i + sub), :ctx], hook, N) for i in range(g0, g1, sub)])
+  File "/home/user/eval/train/evaluate.py", line 417, in <listcomp>
+    state = merge_states([model.prefill(inp[i : min(g1, i + sub), :ctx], hook, N) for i in range(g0, g1, sub)])
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/train/evaluate.py", line 274, in prefill
+    y, final = ssd_scan(x4 * dt_in.unsqueeze(-1), L["A"] * dt_dec, Bm, Cm, self.chunk)
+  File "/home/user/eval/train/evaluate.py", line 209, in ssd_scan
+    y = y + torch.einsum("bcls,bchps->bclhp", C, states) * state_decay_out
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 352.00 MiB. GPU 0 has a total capacity of 79.28 GiB of which 236.94 MiB is free. Including non-PyTorch memory, this process has 79.04 GiB memory in use. Of the allocated memory 77.79 GiB is allocated by PyTorch, and 776.52 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
