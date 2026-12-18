@@ -1,0 +1,33 @@
+{
+  "experiments": {
+    "pg19_long_context_ppl": {
+      "_slice": "test",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        },
+        "longmamba_long_context": {
+          "avg_long_ppl": 50288.0,
+          "short_ctx_ppl": 50288.0
+        }
+      }
+    },
+    "long_range_passkey_retrieval": {
+      "_slice": "test",
+      "results": {
+        "vanilla_mamba_long_context": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        },
+        "longmamba_long_context": {
+          "passkey_accuracy": 0.0,
+          "passkey_answer_nll": 10.825521759037349
+        }
+      }
+    }
+  },
+  "_failed": {
+    "_evaluator": "RuntimeError: pinned file modified: /tmp/tmp.5OOoZLDbd1/data/downloads/mamba2-130m/pytorch_model.bin (sha256 1ea84025897e1041289d2cde1c9bb9465c0d8ca9a95b049deba6ff6de917a4cf != f786aff903d8b6f2cef67ff2b1db06a9f44e7780340e6ea6d3dead16b52fc501)"
+  }
+}

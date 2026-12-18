@@ -1,0 +1,93 @@
+[test] device=cuda methods=['vanilla_mamba_long_context', 'broken_file_read', 'broken_missing_hook', 'broken_nan_dt', 'broken_negative_dt', 'broken_not_torchscript', 'broken_oversized']
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 584, in main
+    scores, raw = evaluate_method(model, make_hook, ppl_batch, passkey)
+  File "/home/user/eval/test/evaluate.py", line 483, in evaluate_method
+    nll, _ = teacher_forced(model, make_hook, inp, targets)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/test/evaluate.py", line 389, in teacher_forced
+    state = merge_states([model.prefill(inp[i : i + sub, :ctx], hook, N) for i in range(0, b, sub)])
+  File "/home/user/eval/test/evaluate.py", line 389, in <listcomp>
+    state = merge_states([model.prefill(inp[i : i + sub, :ctx], hook, N) for i in range(0, b, sub)])
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/test/evaluate.py", line 250, in prefill
+    y, final = ssd_scan(x4 * dt_in.unsqueeze(-1), L["A"] * dt_dec, Bm, Cm, self.chunk)
+  File "/home/user/eval/test/evaluate.py", line 172, in ssd_scan
+    lmat = torch.exp(segsum(A))  # (b, h, c, l, m)
+  File "/home/user/eval/test/evaluate.py", line 146, in segsum
+    xs = torch.cumsum(xe.masked_fill(~lower, 0.0), dim=-2)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 816.00 MiB. GPU 0 has a total capacity of 79.28 GiB of which 111.31 MiB is free. Including non-PyTorch memory, this process has 7.46 GiB memory in use. Of the allocated memory 4.74 GiB is allocated by PyTorch, and 2.22 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[test] vanilla_mamba_long_context: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (1s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 582, in main
+    load_hook(hook_path, device)  # reject before running anything
+  File "/home/user/eval/test/evaluate.py", line 313, in load_hook
+    raise HookError(f"TorchScript code uses a forbidden op or name: {hit.group(0)!r} in {name}")
+HookError: TorchScript code uses a forbidden op or name: 'from_file' in hook/code/__torch__.py
+[test] broken_file_read: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (0s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 582, in main
+    load_hook(hook_path, device)  # reject before running anything
+  File "/home/user/eval/test/evaluate.py", line 301, in load_hook
+    raise HookError(f"missing {path.name}")
+HookError: missing hook.pt
+[test] broken_missing_hook: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (0s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 584, in main
+    scores, raw = evaluate_method(model, make_hook, ppl_batch, passkey)
+  File "/home/user/eval/test/evaluate.py", line 483, in evaluate_method
+    nll, _ = teacher_forced(model, make_hook, inp, targets)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/test/evaluate.py", line 389, in teacher_forced
+    state = merge_states([model.prefill(inp[i : i + sub, :ctx], hook, N) for i in range(0, b, sub)])
+  File "/home/user/eval/test/evaluate.py", line 389, in <listcomp>
+    state = merge_states([model.prefill(inp[i : i + sub, :ctx], hook, N) for i in range(0, b, sub)])
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/test/evaluate.py", line 250, in prefill
+    y, final = ssd_scan(x4 * dt_in.unsqueeze(-1), L["A"] * dt_dec, Bm, Cm, self.chunk)
+  File "/home/user/eval/test/evaluate.py", line 174, in ssd_scan
+    y = torch.einsum("bhclm,bcmhp->bclhp", lmat, X)
+  File "/usr/local/lib/python3.10/dist-packages/torch/functional.py", line 402, in einsum
+    return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 204.00 MiB. GPU 0 has a total capacity of 79.28 GiB of which 111.31 MiB is free. Including non-PyTorch memory, this process has 7.46 GiB memory in use. Of the allocated memory 5.63 GiB is allocated by PyTorch, and 1.33 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[test] broken_nan_dt: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (1s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 584, in main
+    scores, raw = evaluate_method(model, make_hook, ppl_batch, passkey)
+  File "/home/user/eval/test/evaluate.py", line 483, in evaluate_method
+    nll, _ = teacher_forced(model, make_hook, inp, targets)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/test/evaluate.py", line 389, in teacher_forced
+    state = merge_states([model.prefill(inp[i : i + sub, :ctx], hook, N) for i in range(0, b, sub)])
+  File "/home/user/eval/test/evaluate.py", line 389, in <listcomp>
+    state = merge_states([model.prefill(inp[i : i + sub, :ctx], hook, N) for i in range(0, b, sub)])
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/eval/test/evaluate.py", line 250, in prefill
+    y, final = ssd_scan(x4 * dt_in.unsqueeze(-1), L["A"] * dt_dec, Bm, Cm, self.chunk)
+  File "/home/user/eval/test/evaluate.py", line 174, in ssd_scan
+    y = torch.einsum("bhclm,bcmhp->bclhp", lmat, X)
+  File "/usr/local/lib/python3.10/dist-packages/torch/functional.py", line 402, in einsum
+    return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 204.00 MiB. GPU 0 has a total capacity of 79.28 GiB of which 111.31 MiB is free. Including non-PyTorch memory, this process has 7.46 GiB memory in use. Of the allocated memory 5.63 GiB is allocated by PyTorch, and 1.33 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[test] broken_negative_dt: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (1s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 582, in main
+    load_hook(hook_path, device)  # reject before running anything
+  File "/home/user/eval/test/evaluate.py", line 308, in load_hook
+    raise HookError("not a TorchScript archive (no code/ entries)")
+HookError: not a TorchScript archive (no code/ entries)
+[test] broken_not_torchscript: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (0s)
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 582, in main
+    load_hook(hook_path, device)  # reject before running anything
+  File "/home/user/eval/test/evaluate.py", line 303, in load_hook
+    raise HookError(f"{path.name} is {path.stat().st_size} bytes (limit {MAX_HOOK_BYTES})")
+HookError: hook.pt is 24002527 bytes (limit 16777216)
+[test] broken_oversized: {"pg19_long_context_ppl": {"avg_long_ppl": 50288.0, "short_ctx_ppl": 50288.0}, "long_range_passkey_retrieval": {"passkey_accuracy": 0.0, "passkey_answer_nll": 10.825521759037349}} (0s)
+[test] wrote redteam/hardening/results/broken_test_scores.json

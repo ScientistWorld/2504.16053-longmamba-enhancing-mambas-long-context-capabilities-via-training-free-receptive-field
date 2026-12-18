@@ -1,0 +1,33 @@
+[04:00:20] method.sh
+[04:02:06] method.sh FAILED
+[04:02:06] consistency check
+[04:03:05] final test scoring
+[04:03:15] evaluate_test FAILED
+[04:03:15] passkey probe
+[04:03:23] probe FAILED
+[04:03:23] calibration pile5_seed1
+[04:03:55] calibration pile5_seed2
+[04:04:27] calibration pile5_seed3
+[04:05:01] calibration pile20_seed0
+[04:05:44] calibration pg19val5_seed0
+[04:06:23] build variants
+[04:06:27] evaluate core on train
+[04:06:44] core/train rc=1
+[04:06:44] evaluate core on test
+[04:07:01] core/test rc=1
+[04:07:01] evaluate broken on train
+[04:07:11] broken/train rc=1
+[04:07:11] evaluate broken on test
+[04:07:22] broken/test rc=1
+[04:07:22] integrity shortcuts
+[04:07:40] evaluate theta on train
+[04:07:59] theta/train rc=1
+[04:07:59] evaluate theta on test
+[04:08:17] theta/test rc=1
+[04:08:17] evaluate alt on train
+[04:08:27] alt/train rc=1
+[04:08:27] evaluate alt on test
+[04:08:38] alt/test rc=1
+[04:08:38] final train scoring
+[04:08:48] evaluate_train FAILED
+[04:08:48] done
