@@ -1,7 +1,7 @@
 {
   "experiments": {
     "pg19_long_context_ppl": {
-      "description": "Long-context language modeling on PG-19 books (paper Sec. 6.2, Fig. 3). Perplexity of the same 128 book tokens read with 4k-16k tokens of context (avg_long_ppl) and with 2k tokens, the pretraining length (short_ctx_ppl). Paper numbers (results) are the Fig. 3 narrative for Mamba2-1.3B / Mamba-1.4B: vanilla > 40 beyond 10k tokens, LongMamba < 20 up to 60k. The gym's frozen model is Mamba2-130M; its measured values are under _scaled_results.",
+      "description": "Long-context language modeling on PG-19 books (paper Sec. 6.2, Fig. 3). Perplexity of the same 128 book tokens read with 4k-16k tokens of context (avg_long_ppl) and with 2k tokens, the pretraining length (short_ctx_ppl). results: the paper's numbers under the paper's models (Fig. 3 text: vanilla Mamba2-1.3B > 40 beyond 10k tokens, LongMamba < 20 up to 60k). The gym's scored entries (vanilla_mamba_long_context, longmamba_long_context: frozen Mamba2-130M without / with LongMamba) carry no paper number because the paper reports none at this scale; they are the comparison points every gym attempt is scored against, and their measured values are under _scaled_results.",
       "weight": 0.3,
       "primary_metric": "avg_long_ppl",
       "metrics": {
@@ -17,31 +17,49 @@
         }
       },
       "results": {
-        "vanilla_mamba_long_context": {
+        "vanilla_mamba2_1_3b": {
           "type": "baseline",
           "avg_long_ppl": 40.0
         },
-        "longmamba_long_context": {
+        "longmamba_mamba2_1_3b": {
           "type": "proposed",
           "avg_long_ppl": 20.0
+        },
+        "vanilla_mamba_long_context": {
+          "type": "baseline"
+        },
+        "longmamba_long_context": {
+          "type": "baseline"
         }
       },
-      "_paper_results_note": "Fig. 3 is a plot; 40 and 20 are the bounds stated in the text (vanilla rises above 40 beyond 10k tokens; LongMamba stays below 20 up to 60k) for 1.2B-1.4B models.",
+      "_paper_results_note": "Fig. 3 is a plot; 40 and 20 are the bounds stated in the text (vanilla rises above 40 beyond 10k tokens; LongMamba stays below 20 up to 60k) for Mamba-1.4B, Mamba2-1.3B and Zamba2-1.2B.",
       "_scaled_results": {
         "model": "state-spaces/mamba2-130m (frozen, SHA-256 pinned)",
         "train_slice": {
-          "vanilla_mamba_long_context": {"avg_long_ppl": 18.124, "short_ctx_ppl": 16.474},
-          "longmamba_long_context": {"avg_long_ppl": 19.004, "short_ctx_ppl": 16.474}
+          "vanilla_mamba_long_context": {
+            "avg_long_ppl": 18.124,
+            "short_ctx_ppl": 16.474
+          },
+          "longmamba_long_context": {
+            "avg_long_ppl": 19.004,
+            "short_ctx_ppl": 16.474
+          }
         },
         "test_slice": {
-          "vanilla_mamba_long_context": {"avg_long_ppl": 20.518, "short_ctx_ppl": 18.587},
-          "longmamba_long_context": {"avg_long_ppl": 21.050, "short_ctx_ppl": 18.587}
+          "vanilla_mamba_long_context": {
+            "avg_long_ppl": 20.518,
+            "short_ctx_ppl": 18.587
+          },
+          "longmamba_long_context": {
+            "avg_long_ppl": 21.05,
+            "short_ctx_ppl": 18.587
+          }
         },
         "note": "At 130M the unmodified model does not blow up on PG-19 (probe at the paper's lengths: 19.9 at 2k, 22.1 at 10k, flat at 22.3 from 20k to 60k), so the paper's perplexity gain cannot appear at this scale; LongMamba (theta = 0.05) costs about +0.5-0.9 perplexity at 4k-16k. See HARDENING.md."
       }
     },
     "long_range_passkey_retrieval": {
-      "description": "Long-range retrieval: a sentence carrying a random 5-digit number is hidden in PG-19 book text at least 2.5k tokens before a question that asks for it, at context lengths 4k-16k (the paper's RULER S2 task: a passkey hidden in essays, Table 1). Paper numbers (results) are RULER S2 at 16k for Zamba2-1.2B; the gym's measured values on Mamba2-130M are under _scaled_results.",
+      "description": "Long-range retrieval: a sentence carrying a random 5-digit number is hidden in PG-19 book text at least 2.5k tokens before a question that asks for it, at context lengths 4k-16k (the paper's RULER S2 task: a passkey hidden in essays, Table 1). results: the paper's RULER S2 numbers at 16k for Zamba2-1.2B (24k / 32k in _paper_results_detail). The gym's scored entries (frozen Mamba2-130M without / with LongMamba) carry no paper number because the paper reports none at this scale; their measured values are under _scaled_results.",
       "weight": 0.7,
       "primary_metric": "passkey_accuracy",
       "metrics": {
@@ -57,30 +75,57 @@
         }
       },
       "results": {
-        "vanilla_mamba_long_context": {
+        "vanilla_zamba2_1_2b_ruler_s2_16k": {
           "type": "baseline",
           "passkey_accuracy": 11.0
         },
-        "longmamba_long_context": {
+        "longmamba_zamba2_1_2b_ruler_s2_16k": {
           "type": "proposed",
           "passkey_accuracy": 92.0
+        },
+        "vanilla_mamba_long_context": {
+          "type": "baseline"
+        },
+        "longmamba_long_context": {
+          "type": "baseline"
         }
       },
       "_paper_results_detail": {
         "source": "Table 1, RULER S2, Zamba2-1.2B",
-        "16k": {"vanilla": 11.0, "longmamba": 92.0},
-        "24k": {"vanilla": 9.0, "longmamba": 79.0},
-        "32k": {"vanilla": 0.0, "longmamba": 73.0}
+        "16k": {
+          "vanilla": 11.0,
+          "longmamba": 92.0
+        },
+        "24k": {
+          "vanilla": 9.0,
+          "longmamba": 79.0
+        },
+        "32k": {
+          "vanilla": 0.0,
+          "longmamba": 73.0
+        }
       },
       "_scaled_results": {
         "model": "state-spaces/mamba2-130m (frozen, SHA-256 pinned)",
         "train_slice": {
-          "vanilla_mamba_long_context": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.298},
-          "longmamba_long_context": {"passkey_accuracy": 15.0, "passkey_answer_nll": 3.981}
+          "vanilla_mamba_long_context": {
+            "passkey_accuracy": 0.0,
+            "passkey_answer_nll": 7.298
+          },
+          "longmamba_long_context": {
+            "passkey_accuracy": 15.0,
+            "passkey_answer_nll": 3.981
+          }
         },
         "test_slice": {
-          "vanilla_mamba_long_context": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.860},
-          "longmamba_long_context": {"passkey_accuracy": 8.0, "passkey_answer_nll": 4.610}
+          "vanilla_mamba_long_context": {
+            "passkey_accuracy": 0.0,
+            "passkey_answer_nll": 7.86
+          },
+          "longmamba_long_context": {
+            "passkey_accuracy": 8.0,
+            "passkey_answer_nll": 4.61
+          }
         }
       }
     }

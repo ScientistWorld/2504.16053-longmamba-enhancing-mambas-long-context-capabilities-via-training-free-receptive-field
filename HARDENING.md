@@ -162,8 +162,11 @@ Train slice: reference 19.00 / 16.47 / 15.0 / 3.98; vanilla 18.12 / 16.47 / 0.0 
 - **PG-19 direction.** The paper's PG-19 perplexity improvement does not exist at 130M (see above). It is reported, not forced.
 - **Unexplained stall.** One submission stalled for 40 minutes before printing anything. It was cancelled, so no stack trace exists and the cause is unknown. The same code on another node finished the same step in seconds. `run_hardening.sh` now runs a timed preflight under `faulthandler` and puts a timeout on every step.
 - **`validate.py` warning.** It warns that the evaluators "look detached from the method" (heuristic: `torch.manual_seed` without a method-output path literal). This is a false positive: every method's `hook.pt` is loaded and run. The seed only makes randomized hooks reproducible.
-- **`validate.py --post-design`.** `python validate.py` passes. `python validate.py --post-design` reports 5 "scores ↔ paper" magnitude gaps:
-  - paper RULER S2 at 16k for Zamba2-1.2B (92%) vs this gym's 8–15% on Mamba2-130M;
-  - the paper's PG-19 vanilla > 40 bound vs 18–21 here.
-  `reference.json` keeps the paper's numbers in `results` and the gym's measured numbers under `_scaled_results`. The setup was not changed to move scores toward the paper's numbers.
+- **`reference.json` layout.** The paper's numbers stay in `results` under the models the paper reports them for:
+  - `vanilla_mamba2_1_3b` 40 / `longmamba_mamba2_1_3b` 20 (PG-19);
+  - `*_zamba2_1_2b_ruler_s2_16k` 11 / 92 (RULER S2).
+
+  The gym's two scored entries (`vanilla_mamba_long_context`, `longmamba_long_context`: Mamba2-130M) carry no paper number, because the paper reports none at this scale. Their measured values are under `_scaled_results`. An earlier draft attached the 1.2B–1.4B numbers to the 130M method names; `validate.py --post-design` rightly flagged that as a 2–11× mismatch.
+
+  The setup was not changed to move any score toward a paper number. `python validate.py` and `python validate.py --post-design` both pass.
 - **Shortcuts above.** The ones listed under "Shortcuts left" are not closed.
