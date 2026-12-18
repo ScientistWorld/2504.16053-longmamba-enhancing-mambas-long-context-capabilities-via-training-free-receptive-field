@@ -55,8 +55,8 @@ def parse_args() -> argparse.Namespace:
                         help="seed of the random calibration-sequence draw (paper: 5 random Pile sequences)")
     parser.add_argument("--train-length", type=int, default=2000)
     parser.add_argument("--clamp-frac", type=float, default=0.05)
-    parser.add_argument("--lengths", type=int, nargs="+", default=list(range(1000, 32001, 1000)),
-                        help="lookup-table lengths (paper: 1000-token intervals)")
+    parser.add_argument("--lengths", type=int, nargs="+", default=list(range(1000, 64001, 1000)),
+                        help="lookup-table lengths (paper: 1000-token intervals, up to the longest evaluated input)")
     parser.add_argument("--out-calibration", default=None, help="compact calibration tensor file to write")
     parser.add_argument("--device", default="0")
     return parser.parse_args()

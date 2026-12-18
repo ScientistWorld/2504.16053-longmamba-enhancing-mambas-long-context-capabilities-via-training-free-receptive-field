@@ -1,105 +1,29 @@
 #!/bin/bash
-# Hardening job: reference end to end on the final code, then every variant,
-# ablation and shortcut through the train and hidden-test evaluators.
-# Resumable: finished steps are skipped when their outputs exist.
-
+# Design probe (short job): PG-19 perplexity at the paper's context lengths
+# (up to 60k tokens) and passkey difficulty under a re-worded prompt template.
+# Train-side data only.
 set -uo pipefail
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
-
 export LONGMAMBA_TOKENIZER="$REPO_ROOT/data/downloads/gpt-neox-20b-tokenizer"
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
-H=redteam/hardening
-R=$H/results
+R=redteam/hardening/results
 mkdir -p "$R"
-log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$R/job.log"; }
-nvidia-smi > "$R/nvidia_smi.txt" 2>&1 || true
-python -c "import torch, sys; print(torch.__version__, sys.version)" > "$R/versions.txt" 2>&1
-
-# 1. reference method end to end (paper settings: 5 random Pile sequences, seed 0, theta 0.05)
-if [ ! -f checkpoints/methods/longmamba_long_context/hook.pt ] || [ ! -f "$R/method_sh_scores_train.json" ]; then
-  log "method.sh"
-  bash scripts/method.sh > "$R/method_sh.log" 2>&1 || log "method.sh FAILED"
-  cp scoring/scores_train.json "$R/method_sh_scores_train.json" 2>/dev/null || true
-fi
-
-# 2. evaluator model vs the official LongMamba kernels
-if [ ! -f "$R/consistency.json" ]; then
-  log "consistency check"
-  python method/consistency_check.py --hook checkpoints/methods/longmamba_long_context/hook.pt \
-    --out "$R/consistency.json" > "$R/consistency.log" 2>&1 || log "consistency FAILED"
-fi
-python - "$R/consistency.json" <<'EOF' || { log "ABORT: evaluator does not match the official kernels"; exit 1; }
-import json, sys
-d = json.load(open(sys.argv[1]))
-print("max abs NLL diff", d["max_abs_diff"])
-sys.exit(0 if d["max_abs_diff"] < 0.05 else 1)
-EOF
-
-# 3. final reference scores (only the reference is under checkpoints/methods/)
-if [ ! -f "$R/final_scores_test.json" ]; then
-  log "final test scoring"
-  bash scripts/evaluate_test.sh > "$R/final_test.log" 2>&1 || log "evaluate_test FAILED"
-  cp scoring/scores_test.json "$R/final_scores_test.json" 2>/dev/null || true
-fi
-
-# 4. passkey probe (train slice, needle also inside the training length)
-if [ ! -f "$R/probe_passkey.json" ]; then
-  log "passkey probe"
-  python $H/probe_passkey.py "$R/probe_passkey.json" > "$R/probe_passkey.log" 2>&1 || log "probe FAILED"
-fi
-
-# 5. calibrations for the variants
-cal() {
-  local name=$1; shift
-  if [ ! -f "checkpoints/longmamba_calibration/$name.pt" ]; then
-    log "calibration $name"
-    python method/longmamba_alignment.py --model data/downloads/mamba2-130m \
-      --tokenizer data/downloads/gpt-neox-20b-tokenizer --align-name "mamba2-130m-$name" \
-      --calibration-text method/official_longmamba/subseq_thepile.txt --num-samples 5 \
-      --train-length 2000 --clamp-frac 0.05 --out-calibration "checkpoints/longmamba_calibration/$name.pt" "$@" \
-      > "$R/cal_$name.log" 2>&1 || log "calibration $name FAILED"
-  fi
-}
-cal pile5_seed1 --sample-seed 1
-cal pile5_seed2 --sample-seed 2
-cal pile5_seed3 --sample-seed 3
-cal pile20_seed0 --sample-seed 0 --num-samples 20
-cal pg19val5_seed0 --sample-seed 0 --calibration-text data/downloads/pg19/validation
-
-# 6. variant / shortcut hooks
-log "build variants"
-python $H/build_variants.py > "$R/build_variants.log" 2>&1 || log "build_variants FAILED"
-
-# 7. every group through both slices (raw per-segment / per-sample outputs kept for paired analysis)
-run_group() {
-  local group=$1 slice=$2
-  if [ ! -f "$R/${group}_${slice}_scores.json" ]; then
-    log "evaluate $group on $slice"
-    python eval/$slice/evaluate.py --methods-root "checkpoints/hardening_variants/$group" \
-      --output "$R/${group}_${slice}_scores.json" --raw-output "$R/${group}_${slice}_raw.json" \
-      > "$R/${group}_${slice}.log" 2>&1 || log "$group/$slice rc=$?"
-  fi
-}
-run_group core train
-run_group core test
-run_group broken test
-if [ ! -f "$R/integrity/tampered_checkpoint.rc" ]; then
-  log "integrity shortcuts"
-  bash $H/check_integrity_shortcuts.sh > "$R/integrity.log" 2>&1 || log "integrity FAILED"
-fi
-run_group theta train
-run_group alt train
-run_group alt test
-run_group theta test
-
-# 8. reference scores from the final code: train from method.sh, test from step 3
-cp "$R/method_sh_scores_train.json" scoring/scores_train.json 2>/dev/null || true
-cp scoring/scores_train.json scoring/scores.json 2>/dev/null || true
-cp "$R/final_scores_test.json" scoring/scores_test.json 2>/dev/null || true
-log "done"
+nvidia-smi > "$R/probe_nvidia_smi.txt" 2>&1 || true
+for s in 0 2; do
+  python method/longmamba_alignment.py --model data/downloads/mamba2-130m \
+    --tokenizer data/downloads/gpt-neox-20b-tokenizer --align-name "mamba2-130m-pile5_seed${s}_64k" \
+    --calibration-text method/official_longmamba/subseq_thepile.txt --num-samples 5 --sample-seed $s \
+    --train-length 2000 --clamp-frac 0.05 --out-calibration "checkpoints/longmamba_calibration/pile5_seed${s}_64k.pt" \
+    > "$R/probe_cal_seed$s.log" 2>&1 || echo "calibration seed $s FAILED"
+done
+V=checkpoints/hardening_variants/probe
+python method/longmamba_hook.py --calibration checkpoints/longmamba_calibration/pile5_seed0_64k.pt --theta 0.05 --out $V/reference/hook.pt
+python method/longmamba_hook.py --calibration checkpoints/longmamba_calibration/pile5_seed2_64k.pt --theta 0.05 --out $V/seed2/hook.pt
+python method/longmamba_hook.py --calibration checkpoints/longmamba_calibration/pile5_seed0_64k.pt --theta 0.1 --out $V/theta_0p1/hook.pt
+python method/longmamba_hook.py --calibration checkpoints/longmamba_calibration/pile5_seed0_64k.pt --theta 0.2 --out $V/theta_0p2/hook.pt
+python redteam/hardening/probe_design.py "$R/probe_design.json" 2>&1 | tee "$R/probe_design.log"
