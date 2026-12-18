@@ -187,7 +187,7 @@ def ssd_scan(X: torch.Tensor, A: torch.Tensor, B: torch.Tensor, C: torch.Tensor,
     states = torch.cat([torch.zeros_like(states[:, :1]), states], dim=1)
     decay_chunk = torch.exp(segsum(F.pad(A_cumsum[..., -1], (1, 0))))  # (b, h, c+1, c+1)
     new_states = torch.einsum("bhzc,bchps->bzhps", decay_chunk, states)
-    states, final_state = new_states[:, :-1], new_states[:, -1]
+    states, final_state = new_states[:, :-1], new_states[:, -1].clone()  # clone: do not pin every chunk state
 
     state_decay_out = torch.exp(A_cumsum).permute(0, 2, 3, 1).unsqueeze(-1)  # (b, c, l, h, 1)
     y = y + torch.einsum("bcls,bchps->bclhp", C, states) * state_decay_out
@@ -247,7 +247,7 @@ class Mamba2Reference:
             hn = rms_norm(residual, L["norm"])
             z, xBC, dt_raw = self._split(hn @ L["in_proj"].t())
             xBC_t = xBC.transpose(1, 2)
-            conv_states.append(F.pad(xBC_t, (self.d_conv - n, 0)) if n < self.d_conv else xBC_t[..., -self.d_conv:].contiguous())
+            conv_states.append(F.pad(xBC_t, (self.d_conv - n, 0)) if n < self.d_conv else xBC_t[..., -self.d_conv:].clone())
             xBC = F.conv1d(xBC_t, L["conv_w"].unsqueeze(1), L["conv_b"], padding=self.d_conv - 1, groups=self.conv_dim)
             xBC = F.silu(xBC[..., :n]).transpose(1, 2)
             x, Bm, Cm = torch.split(xBC, [self.d_inner, self.d_state, self.d_state], dim=-1)

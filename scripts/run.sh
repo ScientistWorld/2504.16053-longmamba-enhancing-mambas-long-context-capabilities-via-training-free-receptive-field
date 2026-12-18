@@ -15,6 +15,7 @@ R=redteam/hardening/results
 mkdir -p "$R"
 nvidia-smi > "$R/probe_nvidia_smi.txt" 2>&1 || true
 for s in 0 2; do
+  [ -f "checkpoints/longmamba_calibration/pile5_seed${s}_64k.pt" ] && continue
   python method/longmamba_alignment.py --model data/downloads/mamba2-130m \
     --tokenizer data/downloads/gpt-neox-20b-tokenizer --align-name "mamba2-130m-pile5_seed${s}_64k" \
     --calibration-text method/official_longmamba/subseq_thepile.txt --num-samples 5 --sample-seed $s \
