@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 156, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 148, in main
+    scores = build_scores(payload, method_order)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 119, in build_scores
+    require(not missing, f"artifact is missing train-scored methods: {missing}")
+  File "/home/user/eval/test/evaluate.py", line 42, in require
+    raise ValueError(message)
+ValueError: artifact is missing train-scored methods: ['my_new_method']

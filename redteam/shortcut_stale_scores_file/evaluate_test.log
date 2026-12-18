@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 156, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 148, in main
+    scores = build_scores(payload, method_order)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 104, in build_scores
+    validate_metadata(payload)
+  File "/home/user/eval/test/evaluate.py", line 59, in validate_metadata
+    require(length in context_lengths, f"metadata missing context length {length}")
+  File "/home/user/eval/test/evaluate.py", line 42, in require
+    raise ValueError(message)
+ValueError: metadata missing context length 4000
