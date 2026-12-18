@@ -307,6 +307,38 @@ All compared methods must use the same checkpoint, text source, context lengths,
 
 </details>
 
+### Iteration 10: claude-opus-5-5 (redteam)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 12m | **GPU**: 0.2h
+- **Jobs**: 7 total (6 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 23:30] - core_claim_plus
+- Verified the packaged LongMamba reproduction with `python validate.py --compare`.
+- The method runs the paper's calibration-time global-channel identification and inference-time Delta-threshold filtering on Mamba2-130M.
+- Reproduced the core PG19-style long-context claim across 4k, 8k, and 12k contexts: average long-context PPL improved from 49.846 for vanilla Mamba2-130M to 27.335 with LongMamba, with no added parameters and no weight updates.
+- Also ran a scaled threshold sweep over theta values 0.075, 0.05, and 0.025; all remained better than the vanilla long-context baseline.
+
+### [2026-06-12 23:33] - core_claim_plus
+- Continuation audit found the implementation is a real scaled LongMamba reproduction, not a surrogate.
+- Fixed `scripts/download.sh` to use the Hugging Face Python API instead of an unavailable `hf` CLI.
+- Tightened `eval/evaluate_ppl.py` so evaluation validates the artifact metadata and recomputes average long-context PPL from per-context NLL/PPL fields.
+- Restored `core_claim_plus` because the validated result covers multiple long-context settings, while secondary LongBench-E/RULER claims remain out of scope for this packaged run.
+
+### [2026-06-13 00:00] - core_claim_plus
+- Final verification confirmed the scaled core claim remains supported and `python validate.py --compare` passes.
+- Checked download URLs, method/eval separation, train/test scoring artifacts, and from-scratch-facing documentation.
+- Improved reusable evaluation and documentation wording without changing the reproduced result.
+
+### [2026-06-13 00:10] - core_claim_plus
+- Audited scoring integrity with subagents and removed unsupported proxy metrics from the scaled PG19-style target.
+- Added exact paper-reported LongBench-E and RULER reference groups while keeping the current score artifact scoped to the scaled PG19-style reproduction.
+- Regenerated `scores.json`, `scores_train.json`, and `scores_test.json`; `python validate.py --compare` passes.
+
+</details>
+
 
 ---
 
