@@ -7,13 +7,22 @@
 
 ## Short Summary
 
-The paper studies why Mamba-family models lose long-range information when evaluated beyond their trained context length. It proposes a training-free calibration and inference modification that identifies long-memory channels and skips low-importance state updates for those channels on long inputs. The authors report improved PG19 perplexity, RULER accuracy, and LongBench-E accuracy without changing pretrained weights.
+The paper studies why Mamba-family models lose long-range information when evaluated beyond their pretraining length. It proposes a training-free calibration plus an inference-time change: identify long-memory ("global") channels, and on long inputs let those channels skip the state update for unimportant tokens. The authors report improved PG-19 perplexity, RULER accuracy and LongBench-E accuracy without changing pretrained weights.
 
-## Key Results
+## Key Results (paper)
 
-- On LongBench-E, the paper reports average accuracy rising from 8.21 to 17.34 for Mamba2-1.3B.
-- On RULER with Zamba2-1.2B, the paper reports average accuracy at 32k rising from 2.72 to 13.83.
-- On PG19, the paper reports vanilla Mamba perplexity exceeding 40 after 10k tokens while LongMamba remains below 20 up to substantially longer contexts.
+- **LongBench-E:** average accuracy rises from 8.21 to 17.34 for Mamba2-1.3B.
+- **RULER with Zamba2-1.2B:**
+  - average accuracy at 32k rises from 2.72 to 13.83;
+  - S2 passkey retrieval in essays goes 11 → 92 at 16k and 0 → 73 at 32k.
+- **PG-19:** vanilla Mamba perplexity exceeds 40 beyond 10k tokens (1.2B–1.4B models), while LongMamba stays below 20 up to 60k.
+
+## This gym
+
+- **Setup:** frozen Mamba2-130M, training-free plug-ins, PG-19 text.
+- **Retrieval claim: reproduced.** LongMamba with the paper's settings raises long-range retrieval of a hidden number from 0% to 8% on the hidden test and to 15% on train. Answer NLL drops from 7.9 to 4.6.
+- **PG-19 perplexity claim: not reproduced at this scale.** The unmodified 130M model does not collapse on PG-19, even at 60k. LongMamba costs about +0.5–0.9 perplexity at 4k–16k.
+- **Room to improve:** a better operating point exists. θ = 0.075, tuned on the train slice, beats the reference on the hidden test. See `HARDENING.md`.
 
 ---
 
@@ -21,15 +30,23 @@ The paper studies why Mamba-family models lose long-range information when evalu
 
 ## Research Question
 
-State-space language models can process long sequences efficiently, but their quality often collapses when evaluated on contexts much longer than those used during training. The problem is to preserve useful information from very early tokens while evaluating long-context language modeling and retrieval-style tasks.
+State-space language models such as Mamba2 run in linear time and keep a fixed-size recurrent state, but they are pretrained on short sequences (2k tokens for the model used here). Beyond that length they tend to forget early information or let their state drift. The question is how to make a *frozen*, pretrained Mamba2 model use information from far back in a long input, well beyond its pretraining length, without retraining it.
 
 ## Why It Matters
 
-Long-context models are useful only if they can use distant evidence, not merely accept long inputs. A successful solution should extend usable context length without retraining a new large model from scratch.
+A long-context model is only useful if it can use distant evidence, not merely accept long inputs. Making an existing SSM use long contexts at inference time, with no retraining, is cheap compared with long-context pretraining or fine-tuning.
+
+## Setting in this gym
+
+- **Model:** Mamba2-130M (`state-spaces/mamba2-130m`), frozen. Its weights are pinned by hash and never change.
+- **What a solution controls:** how each layer's recurrent state is updated, one token at a time, through a small plug-in that the evaluator calls (see `briefing/evaluation.md`).
+- **Inputs:** long passages of PG-19 books, 4k–16k tokens. Each contains one hidden fact, a random number, far from the end, and ends with a question about it.
 
 ## Success Criteria
 
-A good solution lowers long-context language-modeling perplexity or improves long-context task accuracy compared with the same pretrained model in its default inference mode. It should keep the model weights fixed and avoid adding a large number of new parameters.
+- **Main criterion:** better long-range retrieval of the hidden number (higher exact-match accuracy, lower answer negative log-likelihood) than the unmodified model.
+- **Language modeling must stay good:** perplexity on ordinary book text at long and normal (2k) context lengths should not degrade.
+- **Hard constraint:** a solution that retrieves worse than the unmodified model fails outright.
 
 ---
 
@@ -37,41 +54,126 @@ A good solution lowers long-context language-modeling perplexity or improves lon
 
 ## Key Contribution
 
-LongMamba extends the effective receptive field of pretrained Mamba models at inference time. It does this without training by modifying how selected state-space channels update on long sequences.
+LongMamba extends the effective receptive field of pretrained Mamba models at inference time. It does this without training, by changing how selected state-space channels update on long sequences.
 
 ## Approach
 
-The method first calibrates the pretrained model on representative text and records the state-space Delta values and transition parameters. It identifies global channels using cumulative decay over the training-length context and a channel-selection threshold `theta`. In the paper, the authors calibrate from five Pile sequences, clamp extreme Delta values by a searched percentage, and build a per-channel lookup table `g(S)` at 1000-token intervals for target sequence lengths.
+**Calibration.**
+- The pretrained model is run on a few representative sequences. In the paper these are 5 random 2k-token Pile sequences.
+- The method records every channel's step sizes Δ and transition parameters.
+- A channel is **global** if its cumulative decay over the training length exceeds a threshold θ. θ is searched per model: 0.05 for Mamba2-1.3B.
+- For each global channel, Δ is clamped at its top C% (C = 5 for Mamba2).
+- A per-channel lookup table g(S) is built at 1000-token intervals of the input length S. The threshold is chosen so that keeping only tokens with Δ > g(S) reproduces, over S tokens, the cumulative decay the channel had over the training length.
 
-For those global channels, LongMamba computes per-channel Delta thresholds for longer sequence lengths. During inference on a long sequence, tokens whose Delta falls below the threshold do not update or decay the selected channel state: the effective transition becomes identity and the input contribution becomes zero for that channel and token. Tokens above the threshold use the original Mamba update. This differs from DeciMamba-style token pruning because it filters state updates only for selected global channels rather than pruning tokens for all channels in later layers.
+**Inference.**
+- The change applies only when an input is longer than the training regime (official rule: int(S / 1000) > 2).
+- On such inputs, each global channel uses the original update only for tokens with Δ_t > g(S).
+- For every other token, the channel neither decays nor takes input (Ā = 1, B̄ = 0, i.e. Δ = 0).
+- Local channels and short inputs are untouched.
+- This differs from DeciMamba-style token pruning, which drops tokens for all channels.
 
 ## Main Claims
 
-The primary claim is that this training-free receptive-field enlargement improves long-context performance for Mamba-family language models. The paper reports lower PG19 perplexity at long lengths and higher RULER and LongBench-E accuracy than the vanilla model. A secondary claim is that the change is lightweight, adding no new trained parameters and only modest inference overhead.
+- **Primary:** this training-free receptive-field enlargement improves long-context performance of Mamba-family models: lower PG-19 perplexity at long lengths, and higher RULER and LongBench-E accuracy than the vanilla model.
+- **Secondary:** it adds no trained parameters and only modest inference overhead.
+
+## Implementation in this gym
+
+**Calibration.** `method/longmamba_alignment.py` follows the paper's settings:
+- 5 random Pile sequences (seed 0) from the official repo's `subseq_thepile.txt`;
+- C = 5%;
+- the official cumulative-decay rule;
+- a lookup table at 1000-token steps up to 64k.
+
+**Hook.** `method/longmamba_hook.py` packages the inference rule as the gym's TorchScript hook, with θ = 0.05 (the paper's Mamba2 value). It returns Δ where Δ > g(S) on global channels and 0 otherwise.
+
+**Run it.** `bash scripts/method.sh` does both steps and scores the train slice.
+
+**Check against the official code.** `method/consistency_check.py` compares the gym's model plus hook with the official CUDA implementation. The largest per-token NLL difference is 0.004.
 
 ---
 
 # Evaluation
 
-## Metrics
+## What is scored
 
-The primary metric in this reproduction is average perplexity on long contexts, computed from next-token cross entropy over the final target tokens of each evaluation window. Lower perplexity is better.
+The evaluator runs the frozen Mamba2-130M itself. It scores two experiments on the same inputs.
 
-Constraint metrics are parameter increase and weight updates. A valid inference-time context-extension method should add no model parameters and should not update pretrained weights.
+Each input is built from one PG-19 book segment and one context length L ∈ {2k, 4k, 6k, 8k, 12k, 16k}:
 
-## Baselines and Targets
+1. A one-sentence instruction comes first.
+2. Book text follows. For a given segment it always ends at the same token, so the windows are nested.
+3. For L ≥ 4k, a sentence stating a random 5-digit number is inserted into the book text at least 2.5k tokens before the end.
+4. For L ≥ 4k, the input ends with a question asking for the number. The number is the answer.
 
-The baseline is the same Mamba-family checkpoint evaluated in its default inference mode. The proposed system is evaluated on the same text windows, target tokens, tokenizer, and checkpoint.
+| experiment | metric | direction | what it is |
+|---|---|---|---|
+| `pg19_long_context_ppl` (weight 0.3) | `avg_long_ppl` (primary, coefficient 1.0) | lower | Perplexity of the 128 book tokens just before the question, averaged over L = 4k–16k. These are the same tokens at every length. |
+| | `short_ctx_ppl` (coefficient 0.25) | lower | Perplexity of the same 128 tokens at L = 2k, the pretraining length. |
+| `long_range_passkey_retrieval` (weight 0.7) | `passkey_accuracy` (primary, coefficient 1.0) | higher | Percent of the 200 long inputs (40 segments × 5 lengths) on which every token of the number is the model's top-1 prediction (teacher-forced). |
+| | `passkey_answer_nll` (coefficient 1.0) | lower | Mean negative log-likelihood per answer token. |
 
-The paper reports on PG19 that the default model's perplexity rises above 40 after the training-length regime, while the proposed context-extension system remains below 20 over much longer contexts. The paper also reports exact LongBench-E and RULER task accuracies; those values are recorded in `scoring/reference.json`.
+**Constraint.** A method whose `passkey_answer_nll` is higher than the unmodified model's (`vanilla_mamba_long_context`, scored in the same run) has failed the task. It gets the worst value in every metric of both experiments.
 
-This reproduction runs a scaled Mamba2-130M PG19-style replacement experiment. Its scores should be interpreted as evidence for the same core mechanism on a smaller checkpoint, not as a direct reproduction of the paper's 1.2B-1.4B benchmark tables.
+## Method interface
 
-## Evaluation Protocol
+A method is a directory `checkpoints/methods/<name>/` holding `hook.pt`. This is a TorchScript module (`torch.jit.script(...).save(...)`) with this signature:
 
-Run the method script to produce `checkpoints/ppl_outputs/ppl_results.json`, then run `scripts/evaluate.sh`. The evaluator reads that artifact and writes `scoring/scores.json`; it does not import or run code from `method/`.
+```python
+forward(layer: int, dt: Tensor, x: Tensor, B: Tensor, C: Tensor,
+        seq_len: int, start: int, carry: Tensor) -> Tuple[Tensor, Tensor, Tensor]
+```
 
-All compared methods must use the same checkpoint, text source, context lengths, target-token count, and evaluation windows. The reproduction reports a scaled set of contexts to fit a single-GPU smoke run.
+It returns `(dt_decay, dt_input, carry)`.
+
+For every Mamba2 layer, the evaluator passes the inputs of that layer's SSM for positions `[start, start + n)`:
+- `dt`: (batch, n, heads), the softplus step size;
+- `x`: (batch, n, heads, headdim);
+- `B`, `C`: (batch, n, d_state);
+- `seq_len`: the total input length.
+
+The SSM then uses:
+- `exp(dt_decay * A)` as the per-token state decay;
+- `dt_input * B x` as the per-token state input.
+
+Returning `dt, dt` reproduces the unmodified model.
+
+**Call pattern.** The context before the scored tokens arrives in one call (`start = 0`). Each scored token then arrives alone (`n = 1`), so a hook never sees a token before it has been predicted.
+
+**Carry.** `carry` (first dimension = batch) lets the hook keep per-sequence state between calls of the same layer. It starts as shape (batch, 0).
+
+**Fresh copy.** A fresh copy of the hook is loaded for every evaluation pass.
+
+A minimal working hook is `baseline/identity_hook.py`.
+
+**A method fails** (worst values everywhere) if any of these happens:
+- the hook is missing or larger than 16 MiB;
+- it is not TorchScript;
+- it uses file, serialization or Python-callback ops (only `aten::` and `prim::` ops are allowed);
+- it raises an error;
+- it returns wrongly shaped, negative or non-finite step sizes;
+- it makes the model produce non-finite logits;
+- it fails the retrieval constraint above.
+
+**Worst values:** ppl 50288 (uniform over the vocabulary), accuracy 0, NLL ln 50288 ≈ 10.83.
+
+## Baselines
+
+The evaluator scores `vanilla_mamba_long_context`, the unmodified model, in every run as the comparison point. The model weights, config and tokenizer are SHA-256 pinned. Any other checkpoint makes the whole run fail.
+
+## Protocol
+
+| | train slice (visible) | test slice (hidden) |
+|---|---|---|
+| text | 40 segments from the PG-19 *validation* books that `scripts/download.sh` fetches | 40 segments from PG-19 *test* books, held only by the hidden evaluator |
+| command | `bash scripts/evaluate_train.sh` | `bash scripts/evaluate_test.sh` |
+| writes | `scoring/scores_train.json` | `scoring/scores_test.json` |
+
+Each slice has its own seed, its own numbers and its own wording of the hidden-number sentence.
+
+Both scripts take no arguments and score every method directory on disk. They delete any existing score file first and recompute every number.
+
+**Cost.** Scoring is deterministic: fp32, TF32 off, no time limits. On one A100 it takes about 35–45 s per method.
 
 ---
 
@@ -348,3 +450,9 @@ All compared methods must use the same checkpoint, text source, context lengths,
 
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
+
+### Hardening (2026-12-18)
+- Replaced the self-reported artifact interface with evaluators that run the pinned model and a TorchScript hook, on held-out PG-19 test text.
+- Both experiments (long-context ppl, hidden-number retrieval) are scored on the same inputs; a retrieval constraint fails methods that forget.
+- Full before/after numbers, shortcut table and headroom check are in `HARDENING.md`.
+

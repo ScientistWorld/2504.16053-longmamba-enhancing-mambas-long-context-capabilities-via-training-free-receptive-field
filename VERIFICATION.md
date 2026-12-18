@@ -1,5 +1,7 @@
 # Verification Report
 
+> **Superseded (2026-12-18 hardening).** This records an earlier iteration whose evaluators read a method-written `checkpoints/ppl_outputs/ppl_results.json`. That interface is retired; the current evaluators, experiments and checks are described in `briefing/evaluation.md` and `HARDENING.md`.
+
 ## Initial Assessment
 
 The workspace already contained a completed scaled LongMamba reproduction at `core_claim_plus`. The claimed milestone was justified: the method implements the paper's calibration-time and inference-time procedure, previous GPU jobs produced a valid artifact, and the packaged scores show improved long-context perplexity over the vanilla fixed-checkpoint baseline with no parameter growth and no weight updates.

@@ -4,7 +4,8 @@
 For every variant: the scored metrics, the paired difference vs the reference
 (per-segment / per-sample, mean +- standard error), and a composite rank score
 sum_e w_e * sum_m |c_m| * sign * (metric - reference) / spread_m, where spread_m
-is the std of the metric over the honest (non-failed, non-shortcut) variants.
+is the std of the metric over the honest, non-failed variants (a stand-in for the
+ranker's spread across attempts).
 
 Usage: python redteam/hardening/analyze.py RESULTS_DIR [--slice train|test] [--ref reference]
 """
@@ -18,8 +19,8 @@ import math
 import statistics as st
 from pathlib import Path
 
-W_PPL, W_PK = 0.4, 0.6
-COEF = {"avg_long_ppl": 1.0, "short_ctx_ppl": 0.5, "passkey_accuracy": 1.0, "passkey_answer_nll": 0.5}
+W_PPL, W_PK = 0.3, 0.7  # experiment weights in scoring/reference.json
+COEF = {"avg_long_ppl": 1.0, "short_ctx_ppl": 0.25, "passkey_accuracy": 1.0, "passkey_answer_nll": 1.0}
 HIB = {"avg_long_ppl": False, "short_ctx_ppl": False, "passkey_accuracy": True, "passkey_answer_nll": False}
 EXP_W = {"avg_long_ppl": W_PPL, "short_ctx_ppl": W_PPL, "passkey_accuracy": W_PK, "passkey_answer_nll": W_PK}
 
@@ -66,7 +67,8 @@ def main() -> None:
     if args.ref not in raw:
         raise SystemExit(f"no {args.ref} in raw outputs")
     ref = raw[args.ref]
-    honest = [n for n in scores if not n.startswith(("broken", "shortcut")) and n in raw]
+    honest = [n for n in scores if not n.startswith(("broken", "shortcut")) and n in raw
+              and scores[n]["avg_long_ppl"] < 50288.0]  # failed (constraint / interface) runs excluded
     spread = {m: st.pstdev([scores[n][m] for n in honest]) or 1.0 for m in COEF}
     print(f"slice={args.slice} honest variants={len(honest)} spread=" + json.dumps({k: round(v, 3) for k, v in spread.items()}))
     vk = scores["vanilla_mamba_long_context"]

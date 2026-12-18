@@ -1,5 +1,7 @@
 # Design Notes
 
+> **Superseded (2026-12-18 hardening).** This records an earlier iteration whose evaluators read a method-written `checkpoints/ppl_outputs/ppl_results.json`. That interface is retired; the current evaluators, experiments and checks are described in `briefing/evaluation.md` and `HARDENING.md`.
+
 ## What I Checked
 
 - Compared `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh`; both invoke their own slice directories and write `scores_train.json` / `scores_test.json`.

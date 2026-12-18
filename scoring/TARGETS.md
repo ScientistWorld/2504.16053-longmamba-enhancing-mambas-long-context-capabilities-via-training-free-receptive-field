@@ -1,24 +1,22 @@
 # Evaluation Targets
 
-## Primary: pg19_style_long_context_ppl
+Both experiments are scored by the evaluator from the same inputs. Run them with:
+- `bash scripts/evaluate_train.sh` (visible train slice);
+- `bash scripts/evaluate_test.sh` (hidden test slice).
 
-Tests whether a Mamba-family language model maintains usable next-token prediction quality when evaluated on contexts beyond the short training-length regime.
+Each script scores every method under `checkpoints/methods/`.
 
-- **Metric:** `avg_long_ppl` (lower is better)
-- **How to run:** `bash scripts/method.sh`, or evaluate an existing artifact with `bash scripts/evaluate.sh`
+## Primary: long_range_passkey_retrieval (weight 0.7)
 
-`scoring/reference.json` also records the paper-scale LongBench-E and RULER accuracy results. The packaged score artifact currently covers the scaled PG19-style replacement experiment.
+Tests whether the frozen model can retrieve a fact (a random 5-digit number) stated 2.5k–16k tokens earlier in a long book passage, when asked for it at the end.
 
-## Constraint: no_parameter_growth
+- **`passkey_accuracy`** (primary, higher is better): percent of inputs on which the whole number is predicted exactly.
+- **`passkey_answer_nll`** (lower is better): mean NLL per answer token.
+- **Constraint:** `passkey_answer_nll` must not be worse than the unmodified model's. Otherwise the run is scored as failed, with the worst value in every metric.
 
-Checks that the result does not come from increasing model capacity.
+## pg19_long_context_ppl (weight 0.3)
 
-- **Metric:** `param_delta_M` (lower is better)
-- **How to run:** included in `bash scripts/evaluate.sh`
+Tests whether ordinary language modeling on long book text holds up.
 
-## Constraint: no_weight_updates
-
-Checks that the result is achieved without fine-tuning or otherwise updating pretrained model weights.
-
-- **Metric:** `weight_updates` (lower is better)
-- **How to run:** included in `bash scripts/evaluate.sh`
+- **`avg_long_ppl`** (primary, lower is better): perplexity of 128 fixed book tokens at context lengths 4k–16k.
+- **`short_ctx_ppl`** (lower is better): the same tokens at 2k context, the pretraining length. Behaviour on normal-length inputs must not degrade.

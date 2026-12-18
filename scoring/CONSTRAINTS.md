@@ -2,24 +2,35 @@
 
 ## Model
 
-Use the provided Mamba2-130M checkpoint in `data/downloads/mamba2-130m` for this scaled gym. Do not switch to a larger checkpoint, a Transformer, or an ensemble. The benchmark is intended to measure inference-time long-context improvements for a fixed Mamba-family model, not gains from model scaling.
+- **Frozen and pinned.** The model is `state-spaces/mamba2-130m` in `data/downloads/mamba2-130m`. Its weights, `config.json` and the tokenizer are SHA-256 pinned by the evaluators.
+- **No other model.** Editing, fine-tuning or replacing the checkpoint makes every score fail. Larger checkpoints, Transformers and ensembles are out of scope.
+
+## Method interface
+
+- **What a method is.** A method is a TorchScript hook, `checkpoints/methods/<name>/hook.pt`, that controls the per-token step sizes each Mamba2 layer uses for state decay and state input. The interface is in `briefing/evaluation.md`; a starting template is `baseline/identity_hook.py`.
+- **Size and ops.** The hook must be ≤ 16 MiB and may use only `aten::` and `prim::` ops: no file I/O, serialization or Python callbacks.
+- **Learned parameters** inside the hook (e.g. thresholds, small policies) are allowed. Fit them only on data you are allowed to use (below).
 
 ## Data
 
-Use the provided calibration and evaluation text sources bundled with this workspace unless adding a separate, clearly named experiment. Do not use evaluation text for supervised training or tune parameters on the target-token losses.
+- **Calibration and tuning data:** the PG-19 validation books that `scripts/download.sh` fetches (the train slice), the Pile calibration text in `method/official_longmamba/`, or other public text.
+- **Do not use the PG-19 test split.** The hidden test is built from it.
+- **Do not tune on hidden-test numbers.**
 
 ## Training
 
-Do not fine-tune, train adapters, or update pretrained weights for the main experiment. Methods may compute lightweight inference-time control data from the calibration text.
+The model's own weights are never updated. Computing calibration statistics or fitting hook parameters is allowed.
 
 ## Evaluation
 
-Keep the evaluator interface fixed: a method writes `checkpoints/ppl_outputs/ppl_results.json`, and `scripts/evaluate.sh` reads that artifact without importing `method/`. Use the same context lengths, number of windows, target-token count, and tokenizer when comparing against the provided scores.
+- **Commands.** Use `bash scripts/evaluate_train.sh` and `bash scripts/evaluate_test.sh`, both with no arguments.
+- **No editing.** Do not edit `eval/`, its data, or the score files. The evaluators recompute every number.
+- **The constraint.** A method that retrieves the hidden number worse than the unmodified model (higher answer NLL) is scored as failed.
 
 ## Compliance Checklist
 
-- [ ] Uses `data/downloads/mamba2-130m` as the base checkpoint
-- [ ] Does not replace the SSM language model with a Transformer or ensemble
-- [ ] Does not update pretrained model weights for the main experiment
-- [ ] Uses the fixed evaluation artifact format consumed by `scripts/evaluate.sh`
-- [ ] Reports parameter increase and weight-update counts alongside perplexity
+- [ ] Uses the pinned Mamba2-130M checkpoint unchanged
+- [ ] The method is a `hook.pt` TorchScript module under `checkpoints/methods/<name>/`
+- [ ] No model weights are updated
+- [ ] Nothing is fitted on the PG-19 test split
+- [ ] Scores come from the unmodified evaluation scripts

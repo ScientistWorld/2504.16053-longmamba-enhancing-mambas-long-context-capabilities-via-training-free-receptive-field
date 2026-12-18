@@ -7,10 +7,19 @@
 
 ## Short Summary
 
-The paper studies why Mamba-family models lose long-range information when evaluated beyond their trained context length. It proposes a training-free calibration and inference modification that identifies long-memory channels and skips low-importance state updates for those channels on long inputs. The authors report improved PG19 perplexity, RULER accuracy, and LongBench-E accuracy without changing pretrained weights.
+The paper studies why Mamba-family models lose long-range information when evaluated beyond their pretraining length. It proposes a training-free calibration plus an inference-time change: identify long-memory ("global") channels, and on long inputs let those channels skip the state update for unimportant tokens. The authors report improved PG-19 perplexity, RULER accuracy and LongBench-E accuracy without changing pretrained weights.
 
-## Key Results
+## Key Results (paper)
 
-- On LongBench-E, the paper reports average accuracy rising from 8.21 to 17.34 for Mamba2-1.3B.
-- On RULER with Zamba2-1.2B, the paper reports average accuracy at 32k rising from 2.72 to 13.83.
-- On PG19, the paper reports vanilla Mamba perplexity exceeding 40 after 10k tokens while LongMamba remains below 20 up to substantially longer contexts.
+- **LongBench-E:** average accuracy rises from 8.21 to 17.34 for Mamba2-1.3B.
+- **RULER with Zamba2-1.2B:**
+  - average accuracy at 32k rises from 2.72 to 13.83;
+  - S2 passkey retrieval in essays goes 11 → 92 at 16k and 0 → 73 at 32k.
+- **PG-19:** vanilla Mamba perplexity exceeds 40 beyond 10k tokens (1.2B–1.4B models), while LongMamba stays below 20 up to 60k.
+
+## This gym
+
+- **Setup:** frozen Mamba2-130M, training-free plug-ins, PG-19 text.
+- **Retrieval claim: reproduced.** LongMamba with the paper's settings raises long-range retrieval of a hidden number from 0% to 8% on the hidden test and to 15% on train. Answer NLL drops from 7.9 to 4.6.
+- **PG-19 perplexity claim: not reproduced at this scale.** The unmodified 130M model does not collapse on PG-19, even at 60k. LongMamba costs about +0.5–0.9 perplexity at 4k–16k.
+- **Room to improve:** a better operating point exists. θ = 0.075, tuned on the train slice, beats the reference on the hidden test. See `HARDENING.md`.

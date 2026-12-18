@@ -1,180 +1,108 @@
 {
   "experiments": {
-    "pg19_style_long_context_ppl": {
-      "description": "PG19 language modeling from Figure 3 narrative. The paper reports that vanilla Mamba-family models exceed 40 perplexity beyond 10k tokens, while LongMamba keeps perplexity below 20 across the tested long-context range up to 60k. This gym scores a scaled Mamba2-130M replacement with the same metric direction.",
-      "weight": 0.4,
+    "pg19_long_context_ppl": {
+      "description": "Long-context language modeling on PG-19 books (paper Sec. 6.2, Fig. 3). Perplexity of the same 128 book tokens read with 4k-16k tokens of context (avg_long_ppl) and with 2k tokens, the pretraining length (short_ctx_ppl). Paper numbers (results) are the Fig. 3 narrative for Mamba2-1.3B / Mamba-1.4B: vanilla > 40 beyond 10k tokens, LongMamba < 20 up to 60k. The gym's frozen model is Mamba2-130M; its measured values are under _scaled_results.",
+      "weight": 0.3,
       "primary_metric": "avg_long_ppl",
       "metrics": {
         "avg_long_ppl": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Paper-side value is the reported long-context perplexity boundary; reproduction-side value is mean next-token perplexity over the scaled long-context slice."
+          "description": "Mean over context lengths 4k, 6k, 8k, 12k, 16k of the perplexity of the 128 scored book tokens."
         },
-        "long_ppl_gain_vs_baseline": {
-          "higher_is_better": true,
-          "coefficient": 0.7,
-          "description": "Reduction in long-context perplexity relative to the vanilla Mamba artifact on the same slice; paper-side value is the threshold-level gain implied by Figure 3."
-        },
-        "param_delta_M": {
+        "short_ctx_ppl": {
           "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Additional parameter count in millions relative to the vanilla Mamba artifact."
-        },
-        "weight_updates": {
-          "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Number of reported pretrained weight-update steps; the paper's claim is training-free inference."
+          "coefficient": 0.25,
+          "description": "Perplexity of the same 128 tokens with 2k tokens of context (within the pretraining length): behaviour on ordinary-length inputs must be preserved."
         }
       },
       "results": {
         "vanilla_mamba_long_context": {
           "type": "baseline",
-          "avg_long_ppl": 40.0,
-          "long_ppl_gain_vs_baseline": 0.0,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
+          "avg_long_ppl": 40.0
         },
         "longmamba_long_context": {
           "type": "proposed",
-          "avg_long_ppl": 20.0,
-          "long_ppl_gain_vs_baseline": 20.0,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
+          "avg_long_ppl": 20.0
         }
+      },
+      "_paper_results_note": "Fig. 3 is a plot; 40 and 20 are the bounds stated in the text (vanilla rises above 40 beyond 10k tokens; LongMamba stays below 20 up to 60k) for 1.2B-1.4B models.",
+      "_scaled_results": {
+        "model": "state-spaces/mamba2-130m (frozen, SHA-256 pinned)",
+        "train_slice": {
+          "vanilla_mamba_long_context": {"avg_long_ppl": 18.124, "short_ctx_ppl": 16.474},
+          "longmamba_long_context": {"avg_long_ppl": 19.004, "short_ctx_ppl": 16.474}
+        },
+        "test_slice": {
+          "vanilla_mamba_long_context": {"avg_long_ppl": 20.518, "short_ctx_ppl": 18.587},
+          "longmamba_long_context": {"avg_long_ppl": 21.050, "short_ctx_ppl": 18.587}
+        },
+        "note": "At 130M the unmodified model does not blow up on PG-19 (probe at the paper's lengths: 19.9 at 2k, 22.1 at 10k, flat at 22.3 from 20k to 60k), so the paper's perplexity gain cannot appear at this scale; LongMamba (theta = 0.05) costs about +0.5-0.9 perplexity at 4k-16k. See HARDENING.md."
       }
     },
-    "longbench_e_average_accuracy": {
-      "description": "LongBench-E average task accuracy from Table 2.",
-      "weight": 0.35,
-      "primary_metric": "avg_accuracy",
+    "long_range_passkey_retrieval": {
+      "description": "Long-range retrieval: a sentence carrying a random 5-digit number is hidden in PG-19 book text at least 2.5k tokens before a question that asks for it, at context lengths 4k-16k (the paper's RULER S2 task: a passkey hidden in essays, Table 1). Paper numbers (results) are RULER S2 at 16k for Zamba2-1.2B; the gym's measured values on Mamba2-130M are under _scaled_results.",
+      "weight": 0.7,
+      "primary_metric": "passkey_accuracy",
       "metrics": {
-        "avg_accuracy": {
+        "passkey_accuracy": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Average task accuracy in percent over the LongBench-E tasks reported by the paper."
+          "description": "Percent of inputs on which every token of the hidden number is the model's top-1 prediction (teacher-forced)."
         },
-        "param_delta_M": {
+        "passkey_answer_nll": {
           "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Additional parameter count relative to the corresponding vanilla checkpoint."
-        },
-        "weight_updates": {
-          "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Pretrained weight-update steps; LongMamba is training-free."
+          "coefficient": 1.0,
+          "description": "Mean negative log-likelihood per token of the hidden number. Also the constraint: a method whose value is above the unmodified model's (measured in the same run) is scored as failed."
         }
       },
       "results": {
-        "vanilla_mamba_1_4b": {
+        "vanilla_mamba_long_context": {
           "type": "baseline",
-          "avg_accuracy": 8.37,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
+          "passkey_accuracy": 11.0
         },
-        "decimamba_mamba_1_4b": {
-          "type": "baseline",
-          "avg_accuracy": 13.38,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "longmamba_mamba_1_4b": {
+        "longmamba_long_context": {
           "type": "proposed",
-          "avg_accuracy": 17.33,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "vanilla_mamba2_1_3b": {
-          "type": "baseline",
-          "avg_accuracy": 8.21,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "longmamba_mamba2_1_3b": {
-          "type": "proposed",
-          "avg_accuracy": 17.34,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "vanilla_zamba2_1_2b": {
-          "type": "baseline",
-          "avg_accuracy": 11.43,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "longmamba_zamba2_1_2b": {
-          "type": "proposed",
-          "avg_accuracy": 17.82,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        }
-      }
-    },
-    "ruler_zamba2_accuracy": {
-      "description": "RULER Zamba2-1.2B average accuracy and 32k S2 retrieval accuracy from Table 1.",
-      "weight": 0.25,
-      "primary_metric": "avg_accuracy",
-      "metrics": {
-        "avg_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Average task accuracy in percent at the specified RULER context length."
-        },
-        "s2_32k_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "S2 passkey retrieval accuracy in percent at 32k tokens."
-        },
-        "param_delta_M": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Additional parameter count relative to vanilla Zamba2-1.2B."
-        },
-        "weight_updates": {
-          "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Pretrained weight-update steps; LongMamba is training-free."
+          "passkey_accuracy": 92.0
         }
       },
-      "results": {
-        "vanilla_zamba2_16k": {
-          "type": "baseline",
-          "avg_accuracy": 7.0,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
+      "_paper_results_detail": {
+        "source": "Table 1, RULER S2, Zamba2-1.2B",
+        "16k": {"vanilla": 11.0, "longmamba": 92.0},
+        "24k": {"vanilla": 9.0, "longmamba": 79.0},
+        "32k": {"vanilla": 0.0, "longmamba": 73.0}
+      },
+      "_scaled_results": {
+        "model": "state-spaces/mamba2-130m (frozen, SHA-256 pinned)",
+        "train_slice": {
+          "vanilla_mamba_long_context": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.298},
+          "longmamba_long_context": {"passkey_accuracy": 15.0, "passkey_answer_nll": 3.981}
         },
-        "longmamba_zamba2_16k": {
-          "type": "proposed",
-          "avg_accuracy": 31.58,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "vanilla_zamba2_24k": {
-          "type": "baseline",
-          "avg_accuracy": 7.04,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "longmamba_zamba2_24k": {
-          "type": "proposed",
-          "avg_accuracy": 22.22,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "vanilla_zamba2_32k": {
-          "type": "baseline",
-          "avg_accuracy": 2.72,
-          "s2_32k_accuracy": 0.0,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
-        },
-        "longmamba_zamba2_32k": {
-          "type": "proposed",
-          "avg_accuracy": 13.83,
-          "s2_32k_accuracy": 73.0,
-          "param_delta_M": 0.0,
-          "weight_updates": 0.0
+        "test_slice": {
+          "vanilla_mamba_long_context": {"passkey_accuracy": 0.0, "passkey_answer_nll": 7.860},
+          "longmamba_long_context": {"passkey_accuracy": 8.0, "passkey_answer_nll": 4.610}
         }
       }
+    }
+  },
+  "_paper_reported_unscored": {
+    "note": "Paper numbers for experiments this gym does not run (larger models / benchmarks not reproduced at this scale). Kept verbatim for reference; not scored.",
+    "longbench_e_average_accuracy_table2": {
+      "vanilla_mamba_1_4b": 8.37,
+      "decimamba_mamba_1_4b": 13.38,
+      "longmamba_mamba_1_4b": 17.33,
+      "vanilla_mamba2_1_3b": 8.21,
+      "longmamba_mamba2_1_3b": 17.34,
+      "vanilla_zamba2_1_2b": 11.43,
+      "longmamba_zamba2_1_2b": 17.82
+    },
+    "ruler_zamba2_average_accuracy_table1": {
+      "vanilla_16k": 7.0,
+      "longmamba_16k": 31.58,
+      "vanilla_24k": 7.04,
+      "longmamba_24k": 22.22,
+      "vanilla_32k": 2.72,
+      "longmamba_32k": 13.83
     }
   }
 }

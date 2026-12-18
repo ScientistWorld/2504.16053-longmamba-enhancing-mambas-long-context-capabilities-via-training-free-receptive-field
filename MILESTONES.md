@@ -26,5 +26,13 @@
 - Added exact paper-reported LongBench-E and RULER reference groups while keeping the current score artifact scoped to the scaled PG19-style reproduction.
 - Regenerated `scores.json`, `scores_train.json`, and `scores_test.json`; `python validate.py --compare` passes.
 
+### [2026-12-18] - core_claim_plus (hardening)
+- Hardened the hidden test (see `HARDENING.md`). The evaluators now run the pinned Mamba2-130M themselves through a TorchScript hook interface and compute every number.
+- Both experiments are now scored on the same PG-19 inputs: long-context ppl, plus retrieval of a hidden number 2.5k-16k tokens back.
+- A method that retrieves worse than the unmodified model fails.
+- Reference (paper settings, θ = 0.05) on the hidden test: retrieval 0% -> 8.0% (answer NLL 7.86 -> 4.61); train 0% -> 15.0%.
+- The PG-19 ppl gain does not appear at 130M: vanilla does not collapse up to 60k; LongMamba costs +0.5 ppl at 4k-16k.
+- θ ablation, calibration-seed spread, calibration data and channel ablations reproduced; train-chosen θ = 0.075 beats the reference on the hidden test.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim_plus`: the paper's long-range retrieval claim is reproduced on a scaled model with ablations; the PG-19 perplexity claim does not hold at 130M; LongBench-E and full RULER are not run.

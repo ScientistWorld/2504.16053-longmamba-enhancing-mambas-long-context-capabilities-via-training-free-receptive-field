@@ -2,16 +2,31 @@
 
 ## Research Problem
 
-This benchmark is about extending the usable context length of pretrained Mamba-family state-space language models. The question is whether their recurrent state dynamics can preserve long-range information when the input sequence is much longer than the training regime.
+Extend the usable context of a pretrained Mamba-family state-space language model without retraining it. The model should *use* information far beyond its 2k-token pretraining length, not merely survive long inputs.
 
 ## Core Contribution Area
 
-Work should focus on inference-time or calibration-time improvements that help the fixed SSM language model preserve useful information over long sequences.
+Training-free or calibration-time control of the recurrent state dynamics of a frozen SSM. That is: which tokens each layer, head and channel writes into its state, and how fast that state forgets, as a function of the input and its length.
 
 ## Approach Scope
 
-In-bounds work may change lightweight inference controls, calibration procedures, or state-handling policies around the SSM backbone. The fixed Mamba-family model must remain the sequence-processing backbone, and the main experiment must remain training-free.
+In bounds:
+- calibration procedures;
+- per-channel or per-head step-size rules;
+- token selection;
+- length-dependent schedules;
+- small learned controllers inside the hook, fitted on allowed data.
+
+The frozen Mamba2-130M must stay the only sequence model.
+
+## What a better method looks like
+
+- **Retrieval goes up:** higher retrieval accuracy and lower answer NLL on hidden facts thousands of tokens back.
+- **Language modeling does not suffer:** long-context perplexity on ordinary book text stays at or below the unmodified model's, and 2k-context behaviour is unchanged.
+- **Forgetting is not a solution.** Methods that win perplexity by forgetting distant context fail the retrieval constraint.
 
 ## Out of Bounds
 
-Replacing the model with a Transformer, using a larger checkpoint, ensembling multiple models, or fine-tuning weights for the main experiment is out of scope. Those changes can improve perplexity but do not address the paper's research question about training-free long-context behavior in Mamba-family SSMs.
+- changing, fine-tuning or swapping model weights;
+- larger checkpoints, Transformers, ensembles or retrieval systems outside the model;
+- tuning on the PG-19 test split.
