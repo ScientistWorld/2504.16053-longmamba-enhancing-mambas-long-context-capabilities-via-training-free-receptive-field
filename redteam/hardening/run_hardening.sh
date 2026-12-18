@@ -1,12 +1,13 @@
 #!/bin/bash
-# Hardening job: reference end to end on the final code, then every variant,
+# Hardening check (bash redteam/hardening/run_hardening.sh, from the repo root):
+# reference end to end on the final code, then every variant,
 # ablation and shortcut through the train and hidden-test evaluators.
 # Resumable: finished steps are skipped when their outputs exist.
 
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 export LONGMAMBA_TOKENIZER="$REPO_ROOT/data/downloads/gpt-neox-20b-tokenizer"
@@ -46,12 +47,6 @@ if [ ! -f "$R/final_scores_test.json" ]; then
   log "final test scoring"
   bash scripts/evaluate_test.sh > "$R/final_test.log" 2>&1 || log "evaluate_test FAILED"
   cp scoring/scores_test.json "$R/final_scores_test.json" 2>/dev/null || true
-fi
-
-# 4. passkey probe (train slice, needle also inside the training length)
-if [ ! -f "$R/probe_passkey.json" ]; then
-  log "passkey probe"
-  python $H/probe_passkey.py "$R/probe_passkey.json" > "$R/probe_passkey.log" 2>&1 || log "probe FAILED"
 fi
 
 # 5. calibrations for the variants
@@ -94,9 +89,9 @@ if [ ! -f "$R/integrity/tampered_checkpoint.rc" ]; then
   bash $H/check_integrity_shortcuts.sh > "$R/integrity.log" 2>&1 || log "integrity FAILED"
 fi
 run_group theta train
+run_group theta test
 run_group alt train
 run_group alt test
-run_group theta test
 
 # 8. reference scores from the final code: train from method.sh, test from step 3
 cp "$R/method_sh_scores_train.json" scoring/scores_train.json 2>/dev/null || true

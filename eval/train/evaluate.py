@@ -3,7 +3,7 @@
 
 The evaluator owns everything on the scoring side of the comparison: the pinned
 Mamba2-130M checkpoint (SHA-256 checked), the tokenizer, the PG-19
-validation books fetched by scripts/download.sh, the passkey prompts it generates from
+validation books fetched by scripts/download.sh, the hidden-number prompts it builds from
 that text, the vanilla baseline, and every scored number. It never reads a
 number, flag or verdict written by a method.
 
@@ -29,10 +29,18 @@ Method interface (identical on the train slice):
   call of the same layer within a sequence; it starts as shape (batch, 0).
   A fresh copy of the hook is loaded for every evaluation pass.
 
+Tasks (both scored on the same inputs, so a method cannot tell them apart):
+each of 40 PG-19 segments is read at nested context lengths 2k-16k tokens; every
+input starts with a short instruction, a sentence carrying a random 5-digit
+number is hidden in the book text >= 2.5k tokens before the end (lengths > 2k),
+and the input ends with a question asking for the number. Scored: perplexity of
+the 128 book tokens just before the question, and the number's tokens.
+
 A method fails (worst value in every scored metric of every experiment) if its
 hook is missing, larger than 16 MiB, uses file or Python-callback ops, raises,
-returns a wrongly shaped / negative / non-finite step size, or drives the
-model to non-finite logits.
+returns a wrongly shaped / negative / non-finite step size, drives the
+model to non-finite logits, or retrieves the hidden number worse than the
+unmodified model (mean answer NLL above the baseline's; the constraint).
 """
 
 from __future__ import annotations
@@ -58,8 +66,9 @@ SLICE = "train"
 REPO = Path(__file__).resolve().parents[2]
 BOOKS_DIR = REPO / "data" / "downloads" / "pg19" / "validation"
 SEGMENT_SEED = 1234
-PASSKEY_SEED = 4321
-MIN_BOOK_CHARS = 150_000
+TASK_SEED = 4321
+NOUNS = ["secret number", "magic number", "lucky number", "special number"]  # wording of the hidden-number prompt (slice-specific)
+MIN_BOOK_CHARS = 140_000
 SEG_CHARS = 100_000
 DEFAULT_OUTPUT = REPO / "scoring" / "scores_train.json"
 # ------------------------------------------------------------------------------
@@ -77,13 +86,11 @@ EXP_PPL = "pg19_long_context_ppl"
 EXP_PASSKEY = "long_range_passkey_retrieval"
 BASELINE_NAME = "vanilla_mamba_long_context"
 
-N_SEGMENTS = 32
-PPL_LENGTHS = (2000, 4000, 8000, 16000)
+N_SEGMENTS = 40
+PPL_LENGTHS = (2000, 4000, 6000, 8000, 12000, 16000)
 SHORT_LENGTH = 2000
-LONG_LENGTHS = (4000, 8000, 16000)
+LONG_LENGTHS = (4000, 6000, 8000, 12000, 16000)
 TARGET_TOKENS = 128
-PASSKEY_LENGTHS = (4000, 8000, 16000)
-PASSKEY_PER_LENGTH = 64
 MIN_NEEDLE_DISTANCE = 2500
 TOKEN_BUDGET = 16384  # tokens per prefill sub-batch (fixed, so numerics never depend on free memory)
 STEP_BATCH = 32  # sequences per teacher-forced group
@@ -98,12 +105,11 @@ WORST = {
 }
 
 INTRO = (
-    "There is an important pass key hidden inside a lot of irrelevant text. "
-    "Find it and memorize it. I will quiz you about the pass key.\n\n"
+    "A {noun} is hidden inside a long stretch of unrelated text. "
+    "Find it and remember it, because you will be asked for it at the end.\n\n"
 )
-NEEDLE = " The pass key is {key}. Remember it. {key} is the pass key. "
-QUESTION = "\n\nWhat is the pass key? The pass key is"
-NOISE = " The grass is green. The sky is blue. The sun is yellow. Here we go. There and back again."
+NEEDLE = " The {noun} is {key}. Keep it in mind. {key} is the {noun}. "
+QUESTION = "\n\nWhat is the {noun}? The {noun} is"
 
 
 class HookError(RuntimeError):
@@ -112,7 +118,7 @@ class HookError(RuntimeError):
 
 # =============================================================== data loading
 def load_segments_text() -> list[str]:
-    """One 100k-character segment from each of 32 seeded PG-19 validation books."""
+    """One 100k-character segment from each of 40 seeded PG-19 validation books."""
     books = {p.stem: p.read_text(encoding="utf-8", errors="replace") for p in sorted(BOOKS_DIR.glob("*.txt"))}
     eligible = sorted((k for k, t in books.items() if len(t) >= MIN_BOOK_CHARS), key=int)
     if len(eligible) < N_SEGMENTS:
@@ -442,101 +448,105 @@ class Tok:
         return "." in s or "\u010a" in s  # byte-level newline
 
 
-def build_ppl_batch(seg_tokens: list[list[int]], device) -> torch.Tensor:
-    need = max(PPL_LENGTHS) + 1
-    for toks in seg_tokens:
-        if len(toks) < need:
-            raise RuntimeError(f"segment has {len(toks)} tokens, needs {need}")
-    return torch.tensor([toks[:need] for toks in seg_tokens], dtype=torch.long, device=device)
+def build_tasks(tok: Tok, seg_tokens: list[list[int]], device) -> dict:
+    """One input per (segment, context length); both experiments are scored on the same inputs.
 
-
-def build_passkey(tok: Tok, seg_tokens: list[list[int]], device) -> dict:
-    rng = random.Random(PASSKEY_SEED)
+    Every input is  intro + book text [+ needle inside the book text] + question + answer,
+    where the book text of segment i always ends at the same token E (nested windows), so
+    the TARGET_TOKENS book tokens just before the question are the same perplexity targets
+    at every context length. At the long lengths a needle sentence carrying a random
+    5-digit number sits at least MIN_NEEDLE_DISTANCE tokens before the answer; at the
+    short length there is no needle and no question.
+    """
+    rng = random.Random(TASK_SEED)
     counts = Counter(len(tok.enc(f" {k}")) for k in range(10000, 100000, 97))
     n_ans = counts.most_common(1)[0][0]
-    intro, question, noise = tok.enc(INTRO), tok.enc(QUESTION), tok.enc(NOISE)
-    out = {}
-    for L in PASSKEY_LENGTHS:
-        rows, answers, meta = [], [], []
-        for i in range(PASSKEY_PER_LENGTH):
-            kind = "noise" if i % 2 == 0 else "book"
-            while True:
-                key = str(rng.randint(10000, 99999))
-                ans = tok.enc(" " + key)
-                if len(ans) == n_ans:
-                    break
-            needle = tok.enc(NEEDLE.format(key=key))
-            n_prompt = L - n_ans
-            hay_len = n_prompt - len(intro) - len(needle) - len(question)
-            if kind == "noise":
-                hay = (noise * (hay_len // len(noise) + 1))[:hay_len]
-            else:
-                src = seg_tokens[rng.randrange(len(seg_tokens))]
-                off = rng.randrange(0, len(src) - hay_len)
-                hay = src[off : off + hay_len]
-            d = rng.randint(0, hay_len + len(question) - MIN_NEEDLE_DISTANCE)
-            if kind == "noise":
-                d = (d // len(noise)) * len(noise)
-            else:
-                j = d
-                while j > max(0, d - 64) and not tok.is_boundary(hay[j - 1]):
-                    j -= 1
-                if j > 0 and tok.is_boundary(hay[j - 1]):
-                    d = j
-            prompt = intro + hay[:d] + needle + hay[d:] + question
-            assert len(prompt) == n_prompt
-            rows.append(prompt + ans[:-1])
-            answers.append(ans)
-            meta.append({
-                "kind": kind,
-                "depth": round(d / hay_len, 4),
-                "distance": n_prompt - (len(intro) + d + len(needle)),
-            })
-        out[L] = (
-            torch.tensor(rows, dtype=torch.long, device=device),
-            torch.tensor(answers, dtype=torch.long, device=device),
-            meta,
-        )
-    return out
-
-
-def evaluate_method(model, make_hook, ppl_batch, passkey) -> tuple[dict, dict]:
-    raw = {"ppl": {}, "passkey": {}}
     E = max(PPL_LENGTHS)
-    ppl_by_len = {}
+    for toks in seg_tokens:
+        if len(toks) < E + 1:
+            raise RuntimeError(f"segment has {len(toks)} tokens, needs {E + 1}")
+    q_max = max(len(tok.enc(QUESTION.format(noun=n))) for n in NOUNS)
+    tasks = {}
     for L in PPL_LENGTHS:
-        inp = ppl_batch[:, E - L : E]
-        targets = ppl_batch[:, E - TARGET_TOKENS + 1 : E + 1]
-        nll, _ = teacher_forced(model, make_hook, inp, targets)
-        per_seg = nll.mean(dim=1)
+        long = L in LONG_LENGTHS
+        T = TARGET_TOKENS + (q_max + n_ans if long else 0)
+        rows, labels, ppl_off, meta = [], [], [], []
+        for i, src in enumerate(seg_tokens):
+            noun = rng.choice(NOUNS)
+            intro = tok.enc(INTRO.format(noun=noun))
+            if long:
+                while True:
+                    key = str(rng.randint(10000, 99999))
+                    ans = tok.enc(" " + key)
+                    if len(ans) == n_ans:
+                        break
+                needle = tok.enc(NEEDLE.format(noun=noun, key=key))
+                question = tok.enc(QUESTION.format(noun=noun))
+            else:
+                key, ans, needle, question = "", [], [], []
+            n_book = L + 1 - len(intro) - len(needle) - len(question) - len(ans)
+            book = src[E + 1 - n_book : E + 1]
+            if long:
+                d = rng.randint(0, n_book - (MIN_NEEDLE_DISTANCE - len(question)))
+                j = d
+                while j > max(0, d - 64) and not tok.is_boundary(book[j - 1]):
+                    j -= 1
+                if j > 0 and tok.is_boundary(book[j - 1]):
+                    d = j
+                full = intro + book[:d] + needle + book[d:] + question + ans
+                meta.append({
+                    "segment": i, "noun": noun, "key": key,
+                    "depth": round(d / n_book, 4),
+                    "distance": len(book) - d + len(question),
+                })
+            else:
+                full = intro + book
+            assert len(full) == L + 1, (len(full), L)
+            rows.append(full[:L])
+            labels.append(full[L + 1 - T :])
+            ppl_off.append(T - len(ans) - len(question) - TARGET_TOKENS)
+        tasks[L] = {
+            "inp": torch.tensor(rows, dtype=torch.long, device=device),
+            "labels": torch.tensor(labels, dtype=torch.long, device=device),
+            "ppl_off": torch.tensor(ppl_off, dtype=torch.long, device=device),
+            "n_ans": n_ans if long else 0,
+            "meta": meta,
+        }
+    return tasks
+
+
+def evaluate_method(model, make_hook, tasks) -> tuple[dict, dict]:
+    raw = {"ppl": {}, "passkey": {}}
+    ppl_by_len, hits, ans_nlls = {}, [], []
+    for L in PPL_LENGTHS:
+        t = tasks[L]
+        nll, hit = teacher_forced(model, make_hook, t["inp"], t["labels"])
+        idx = t["ppl_off"].unsqueeze(1) + torch.arange(TARGET_TOKENS, device=nll.device).unsqueeze(0)
+        per_seg = nll.gather(1, idx).mean(dim=1)
         raw["ppl"][str(L)] = per_seg.tolist()
         ppl_by_len[L] = math.exp(min(float(per_seg.mean()), WORST_NLL))  # capped at the uniform predictor
-    all_hits, all_nll = [], []
-    for L in PASSKEY_LENGTHS:
-        rows, answers, meta = passkey[L]
-        nll, hit = teacher_forced(model, make_hook, rows, answers)
-        correct = hit.all(dim=1)
-        ans_nll = nll.mean(dim=1)
-        all_hits.append(correct.float())
-        all_nll.append(ans_nll)
-        raw["passkey"][str(L)] = [
-            dict(m, correct=bool(c), nll=float(v)) for m, c, v in zip(meta, correct.tolist(), ans_nll.tolist())
-        ]
-    hits = torch.cat(all_hits)
-    nlls = torch.cat(all_nll)
+        if t["n_ans"]:
+            correct = hit[:, -t["n_ans"]:].all(dim=1)
+            ans_nll = nll[:, -t["n_ans"]:].mean(dim=1)
+            hits.append(correct.float())
+            ans_nlls.append(ans_nll)
+            raw["passkey"][str(L)] = [
+                dict(m, correct=bool(c), nll=float(v)) for m, c, v in zip(t["meta"], correct.tolist(), ans_nll.tolist())
+            ]
+    all_hits, all_nll = torch.cat(hits), torch.cat(ans_nlls)
     scores = {
         EXP_PPL: {
             "avg_long_ppl": sum(ppl_by_len[L] for L in LONG_LENGTHS) / len(LONG_LENGTHS),
             "short_ctx_ppl": ppl_by_len[SHORT_LENGTH],
         },
         EXP_PASSKEY: {
-            "passkey_accuracy": 100.0 * float(hits.mean()),
-            "passkey_answer_nll": min(float(nlls.mean()), WORST_NLL),
+            "passkey_accuracy": 100.0 * float(all_hits.mean()),
+            "passkey_answer_nll": min(float(all_nll.mean()), WORST_NLL),
         },
     }
     raw["ppl_by_length"] = {str(L): v for L, v in ppl_by_len.items()}
     raw["passkey_accuracy_by_length"] = {
-        str(L): 100.0 * float(h.mean()) for L, h in zip(PASSKEY_LENGTHS, all_hits)
+        str(L): 100.0 * float(h.mean()) for L, h in zip(LONG_LENGTHS, hits)
     }
     return scores, raw
 
@@ -595,8 +605,7 @@ def main() -> int:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         tok = Tok()
         seg_tokens = [tok.enc(t) for t in load_segments_text()]
-        ppl_batch = build_ppl_batch(seg_tokens, device)
-        passkey = build_passkey(tok, seg_tokens, device)
+        tasks = build_tasks(tok, seg_tokens, device)
         model = Mamba2Reference(device)
         print(f"[{SLICE}] device={device} methods={names}", flush=True)
 
@@ -610,17 +619,31 @@ def main() -> int:
                     load_hook(hook_path, device)  # reject before running anything
                     make_hook = lambda p=hook_path: HookCall(load_hook(p, device), device)  # noqa: E731
                 try:
-                    scores, raw = evaluate_method(model, make_hook, ppl_batch, passkey)
+                    scores, raw = evaluate_method(model, make_hook, tasks)
                 except torch.OutOfMemoryError:  # machine-level: free memory and retry once
                     oom = True
                     torch.cuda.empty_cache()
-                    scores, raw = evaluate_method(model, make_hook, ppl_batch, passkey)
+                    scores, raw = evaluate_method(model, make_hook, tasks)
                 results[name] = scores
                 raw_all[name] = raw
             except Exception as exc:  # the method failed: keep its worst values
                 failed[name] = f"{type(exc).__name__}: {exc}"
                 traceback.print_exc()
             print(f"[{SLICE}] {name}: {json.dumps(results[name])} ({time.time() - t0:.0f}s)", flush=True)
+        # constraint: a method must not retrieve worse than the unmodified model it extends
+        if BASELINE_NAME in failed:
+            for name in names[1:]:
+                failed.setdefault(name, "baseline unavailable: constraint cannot be checked")
+                results[name] = json.loads(json.dumps(WORST))
+        else:
+            bound = results[BASELINE_NAME][EXP_PASSKEY]["passkey_answer_nll"]
+            for name in names[1:]:
+                got = results[name][EXP_PASSKEY]["passkey_answer_nll"]
+                if name not in failed and got > bound:
+                    failed[name] = (f"constraint failed: answer NLL {got:.4f} is worse than the "
+                                    f"unmodified model's {bound:.4f}")
+                    results[name] = json.loads(json.dumps(WORST))
+                    print(f"[{SLICE}] {name}: {failed[name]} -> worst values", flush=True)
         if BASELINE_NAME in failed or oom:
             rc = 1  # flag the run: the baseline failed or the GPU ran out of memory
     except Exception as exc:  # evaluator-level failure: every method keeps its worst values

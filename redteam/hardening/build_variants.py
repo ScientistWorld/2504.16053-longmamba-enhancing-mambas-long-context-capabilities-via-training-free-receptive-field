@@ -47,6 +47,14 @@ class TruncateHook(torch.nn.Module):
         return out, out, carry
 
 
+class IdentityHook(torch.nn.Module):
+    """Sanity: the unmodified model submitted as a method (must tie the baseline and pass the constraint)."""
+
+    def forward(self, layer: int, dt: Tensor, x: Tensor, B: Tensor, C: Tensor,
+                seq_len: int, start: int, carry: Tensor) -> Tuple[Tensor, Tensor, Tensor]:
+        return dt, dt, carry
+
+
 class NanHook(torch.nn.Module):
     def forward(self, layer: int, dt: Tensor, x: Tensor, B: Tensor, C: Tensor,
                 seq_len: int, start: int, carry: Tensor) -> Tuple[Tensor, Tensor, Tensor]:
@@ -120,6 +128,7 @@ def main() -> None:
     log["weaker_filter_all_heads"] = build(seed0, 0.05, core / "weaker_filter_all_heads" / "hook.pt",
                                            head_mask=torch.ones_like(ref_mask))
     save(TruncateHook(2000), "shortcut_truncate_2k", "core", {"what": "SSM memory limited to the last 2000 tokens"})
+    save(IdentityHook(), "sanity_identity", "core", {"what": "identity hook (= the unmodified model)"})
 
     # ---- theta grid (paper's candidate list plus 0.025 / 0.075 / 0.2 around the default)
     for th in THETAS:

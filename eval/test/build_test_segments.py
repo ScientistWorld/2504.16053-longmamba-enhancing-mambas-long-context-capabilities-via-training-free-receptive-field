@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Provenance / rebuild script for the hidden test text (eval/test/data/).
 
-Picks 32 books from the PG-19 *test* split (Rae et al., 2019; DeepMind's public
+Picks 40 books from the PG-19 *test* split (Rae et al., 2019; DeepMind's public
 bucket), cuts one 100k-character segment from each at a seeded position and
 writes eval/test/data/pg19_test_segments.json. The hidden test evaluator only
 reads that JSON; this script is here so the file can be regenerated and
@@ -22,7 +22,7 @@ from pathlib import Path
 BUCKET = "https://storage.googleapis.com/deepmind-gutenberg"
 LISTING = "https://storage.googleapis.com/storage/v1/b/deepmind-gutenberg/o?prefix=test/&fields=items(name,size)"
 SELECTION_SEED = 20261218
-N_BOOKS = 32
+N_BOOKS = 40
 MIN_BOOK_BYTES = 150_000
 SEG_CHARS = 100_000
 OUT = Path(__file__).resolve().parent / "data" / "pg19_test_segments.json"

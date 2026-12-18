@@ -85,11 +85,11 @@ def main() -> None:
         dl, dl_se = mean_se([a["nll"] - b["nll"] for a, b in zip(pr, prr)])
         kinds = {}
         for row in pr:
-            kinds.setdefault(row["kind"], []).append(row["nll"])
+            kinds.setdefault(row.get("kind", row.get("noun", "?")), []).append(row["nll"])
         gate = sc["passkey_answer_nll"] <= vk["passkey_answer_nll"]
         rows.append((comp, name, sc, dn, dn_se, da, da_se, dl, dl_se, {k: st.mean(v) for k, v in kinds.items()}, gate))
     rows.sort(key=lambda x: -x[0])
-    print(f"{'variant':28s} {'comp':>6s} {'longppl':>7s} {'acc':>5s} {'pkNLL':>5s} | dLongNLL/seg(se)   dAcc(se)        dPkNLL(se)    | nll noise/book | gate")
+    print(f"{'variant':28s} {'comp':>6s} {'longppl':>7s} {'acc':>5s} {'pkNLL':>5s} | dLongNLL/seg(se)   dAcc(se)        dPkNLL(se)    | nll by kind/noun | gate")
     for comp, name, sc, dn, dn_se, da, da_se, dl, dl_se, kinds, gate in rows:
         print(
             f"{name:28s} {comp:6.2f} {sc['avg_long_ppl']:7.2f} {sc['passkey_accuracy']:5.1f} {sc['passkey_answer_nll']:5.2f} | "
