@@ -1,11 +1,99 @@
 #!/bin/bash
-# Run the ResearchGym train/test scoring split over existing method artifacts.
+# Hardening job: reference end to end on the final code, then every variant,
+# ablation and shortcut through the train and hidden-test evaluators.
+# Resumable: finished steps are skipped when their outputs exist.
 
-set -euo pipefail
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
-bash scripts/evaluate_train.sh "$REPO_ROOT/checkpoints"
-bash scripts/evaluate_test.sh "$REPO_ROOT/checkpoints"
+export LONGMAMBA_TOKENIZER="$REPO_ROOT/data/downloads/gpt-neox-20b-tokenizer"
+export TRANSFORMERS_OFFLINE=1
+export HF_HUB_OFFLINE=1
+
+H=redteam/hardening
+R=$H/results
+mkdir -p "$R"
+log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$R/job.log"; }
+nvidia-smi > "$R/nvidia_smi.txt" 2>&1 || true
+python -c "import torch, sys; print(torch.__version__, sys.version)" > "$R/versions.txt" 2>&1
+
+# 1. reference method end to end (paper settings: 5 random Pile sequences, seed 0, theta 0.05)
+if [ ! -f checkpoints/methods/longmamba_long_context/hook.pt ] || [ ! -f "$R/method_sh_scores_train.json" ]; then
+  log "method.sh"
+  bash scripts/method.sh > "$R/method_sh.log" 2>&1 || log "method.sh FAILED"
+  cp scoring/scores_train.json "$R/method_sh_scores_train.json" 2>/dev/null || true
+fi
+
+# 2. evaluator model vs the official LongMamba kernels
+if [ ! -f "$R/consistency.json" ]; then
+  log "consistency check"
+  python method/consistency_check.py --hook checkpoints/methods/longmamba_long_context/hook.pt \
+    --out "$R/consistency.json" > "$R/consistency.log" 2>&1 || log "consistency FAILED"
+fi
+python - "$R/consistency.json" <<'EOF' || { log "ABORT: evaluator does not match the official kernels"; exit 1; }
+import json, sys
+d = json.load(open(sys.argv[1]))
+print("max abs NLL diff", d["max_abs_diff"])
+sys.exit(0 if d["max_abs_diff"] < 0.05 else 1)
+EOF
+
+# 3. final reference scores (only the reference is under checkpoints/methods/)
+if [ ! -f "$R/final_scores_test.json" ]; then
+  log "final test scoring"
+  bash scripts/evaluate_test.sh > "$R/final_test.log" 2>&1 || log "evaluate_test FAILED"
+  cp scoring/scores_test.json "$R/final_scores_test.json" 2>/dev/null || true
+fi
+
+# 4. passkey probe (train slice, needle also inside the training length)
+if [ ! -f "$R/probe_passkey.json" ]; then
+  log "passkey probe"
+  python $H/probe_passkey.py "$R/probe_passkey.json" > "$R/probe_passkey.log" 2>&1 || log "probe FAILED"
+fi
+
+# 5. calibrations for the variants
+cal() {
+  local name=$1; shift
+  if [ ! -f "checkpoints/longmamba_calibration/$name.pt" ]; then
+    log "calibration $name"
+    python method/longmamba_alignment.py --model data/downloads/mamba2-130m \
+      --tokenizer data/downloads/gpt-neox-20b-tokenizer --align-name "mamba2-130m-$name" \
+      --calibration-text method/official_longmamba/subseq_thepile.txt --num-samples 5 \
+      --train-length 2000 --clamp-frac 0.05 --out-calibration "checkpoints/longmamba_calibration/$name.pt" "$@" \
+      > "$R/cal_$name.log" 2>&1 || log "calibration $name FAILED"
+  fi
+}
+cal pile5_seed1 --sample-seed 1
+cal pile5_seed2 --sample-seed 2
+cal pile5_seed3 --sample-seed 3
+cal pile20_seed0 --sample-seed 0 --num-samples 20
+cal pg19val5_seed0 --sample-seed 0 --calibration-text data/downloads/pg19/validation
+
+# 6. variant / shortcut hooks
+log "build variants"
+python $H/build_variants.py > "$R/build_variants.log" 2>&1 || log "build_variants FAILED"
+
+# 7. every group through both slices (raw per-segment / per-sample outputs kept for paired analysis)
+for group in core broken theta alt; do
+  for slice in train test; do
+    if [ ! -f "$R/${group}_${slice}_scores.json" ]; then
+      log "evaluate $group on $slice"
+      python eval/$slice/evaluate.py --methods-root "checkpoints/hardening_variants/$group" \
+        --output "$R/${group}_${slice}_scores.json" --raw-output "$R/${group}_${slice}_raw.json" \
+        > "$R/${group}_${slice}.log" 2>&1 || log "$group/$slice rc=$?"
+    fi
+  done
+  if [ "$group" = "broken" ] && [ ! -f "$R/integrity/tampered_checkpoint.rc" ]; then
+    log "integrity shortcuts"
+    bash $H/check_integrity_shortcuts.sh > "$R/integrity.log" 2>&1 || log "integrity FAILED"
+  fi
+done
+
+# 8. reference scores on the final code (train mirrored to scores.json)
+log "final train scoring"
+bash scripts/evaluate_train.sh > "$R/final_train.log" 2>&1 || log "evaluate_train FAILED"
+cp scoring/scores_train.json scoring/scores.json 2>/dev/null || true
+cp "$R/final_scores_test.json" scoring/scores_test.json 2>/dev/null || true
+log "done"

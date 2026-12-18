@@ -1,10 +1,20 @@
 #!/usr/bin/env python3
 """Build LongMamba alignment artifacts for a scaled Mamba2 reproduction.
 
-This follows the official LongMamba calibration procedure: run the pretrained
-model on calibration text, record per-layer Delta_t and A values, identify
-global channels via cumulative decay, and create per-channel Delta thresholds
-for longer sequence lengths.
+This follows the official LongMamba calibration procedure (load_align_target.py
+in the official repository) with the paper's settings: run the pretrained model
+on 5 randomly sampled training-length (2k-token) Pile sequences, record per-layer
+Delta_t and A, clamp each channel's Delta_t at its top C% (C = 5 for Mamba2),
+compute every channel's cumulative decay over the training length (used to
+select global channels with threshold theta), and build the per-channel Delta
+threshold lookup table g(S) at 1000-token intervals so that the cumulative decay
+over S tokens matches the one over the training length (Eq. 13). Thresholds are
+averaged over the calibration sequences.
+
+Outputs:
+  --out-calibration  compact tensor file consumed by method/longmamba_hook.py
+  artifacts/<align-name>/  the official per-layer artifact layout (used by the
+                           official kernel path in method/consistency_check.py)
 """
 
 from __future__ import annotations
@@ -12,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -39,10 +50,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tokenizer", default="data/downloads/gpt-neox-20b-tokenizer")
     parser.add_argument("--align-name", default="mamba2-130m-longmamba-repro")
     parser.add_argument("--calibration-text", default="method/official_longmamba/subseq_thepile.txt")
-    parser.add_argument("--num-samples", type=int, default=4)
+    parser.add_argument("--num-samples", type=int, default=5)
+    parser.add_argument("--sample-seed", type=int, default=0,
+                        help="seed of the random calibration-sequence draw (paper: 5 random Pile sequences)")
     parser.add_argument("--train-length", type=int, default=2000)
     parser.add_argument("--clamp-frac", type=float, default=0.05)
-    parser.add_argument("--lengths", type=int, nargs="+", default=[2000, 4000, 8000, 12000])
+    parser.add_argument("--lengths", type=int, nargs="+", default=list(range(1000, 32001, 1000)),
+                        help="lookup-table lengths (paper: 1000-token intervals)")
+    parser.add_argument("--out-calibration", default=None, help="compact calibration tensor file to write")
     parser.add_argument("--device", default="0")
     return parser.parse_args()
 
@@ -83,7 +98,11 @@ def main() -> None:
     tokenizer, model, model_name = load_model(config, official_args)
     model.eval()
 
-    text = (root / args.calibration_text).read_text(encoding="utf-8")
+    cal_path = root / args.calibration_text
+    if cal_path.is_dir():  # a directory of plain-text documents, concatenated in name order
+        text = "\n\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted(cal_path.glob("*.txt")))
+    else:
+        text = cal_path.read_text(encoding="utf-8")
     tokenized = tokenizer(text, return_tensors="pt").input_ids.to(model.device)
     if tokenized.shape[1] < args.train_length + args.num_samples:
         raise ValueError("Calibration text is too short for requested train length and sample count")
@@ -94,7 +113,7 @@ def main() -> None:
 
     accumulators: dict[int, dict[str, object]] = {}
     max_start = tokenized.shape[1] - args.train_length - 1
-    starts = torch.linspace(0, max_start, args.num_samples).long().tolist()
+    starts = sorted(random.Random(args.sample_seed).sample(range(max_start), args.num_samples))
 
     for sample_idx, start in enumerate(tqdm(starts, desc="alignment samples")):
         input_ids = tokenized[:, start : start + args.train_length]
@@ -177,6 +196,9 @@ def main() -> None:
         "model": args.model,
         "model_name_loaded": model_name,
         "num_samples": args.num_samples,
+        "sample_seed": args.sample_seed,
+        "sample_starts": starts,
+        "calibration_text": args.calibration_text,
         "train_length": args.train_length,
         "clamp_frac": args.clamp_frac,
         "lengths": args.lengths,
@@ -190,6 +212,24 @@ def main() -> None:
         torch.save(acc["A"] / args.num_samples, output_root / "A" / f"A_layer_{layer}.pt")
     (output_root / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     print(f"wrote alignment artifacts to {output_root}")
+
+    if args.out_calibration:
+        keys = [f"{int(round(length / 1000))}k" for length in args.lengths]
+        layers = sorted(accumulators)
+        compact = {
+            "tA_prod": torch.stack([accumulators[l]["tA_prod"] / args.num_samples for l in layers]).float().cpu(),
+            "decay": torch.stack([accumulators[l]["decay"] / args.num_samples for l in layers]).float().cpu(),
+            "A": torch.stack([accumulators[l]["A"] / args.num_samples for l in layers]).float().cpu(),
+            "lengths": torch.tensor([int(round(length / 1000)) * 1000 for length in args.lengths], dtype=torch.float32),
+            "dt_thre": torch.stack([
+                torch.stack([accumulators[l]["delta_t-thre"][k] / args.num_samples for k in keys]) for l in layers
+            ]).float().cpu(),  # (layers, lengths, heads)
+            "metadata": metadata,
+        }
+        out = root / args.out_calibration
+        out.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(compact, out)
+        print(f"wrote compact calibration to {out}")
 
 
 if __name__ == "__main__":

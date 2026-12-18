@@ -1,17 +1,11 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Baselines. The paper's baseline — the same pretrained checkpoint in its
+# default inference mode ("vanilla_mamba_long_context") — is computed by the
+# evaluator itself on every run, so it cannot be altered by a method.
+# baseline/identity_hook.py writes the equivalent identity hook, which is also
+# the minimal template of the method interface.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
+# Usage: bash scripts/baseline.sh
 
 set -euo pipefail
 
@@ -19,5 +13,4 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
-python baseline/run_vanilla_ppl.py "$@"
 bash scripts/evaluate.sh
