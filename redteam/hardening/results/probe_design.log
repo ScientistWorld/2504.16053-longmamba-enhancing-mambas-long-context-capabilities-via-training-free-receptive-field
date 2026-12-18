@@ -1,19 +1,9 @@
 A: 24 validation books with >= 60001 tokens
-Traceback (most recent call last):
-  File "/home/user/redteam/hardening/probe_design.py", line 119, in <module>
-    main()
-  File "/home/user/redteam/hardening/probe_design.py", line 91, in main
-    nll, _ = ev.teacher_forced(model, maker(path, device), inp, targets)
-  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
-    return func(*args, **kwargs)
-  File "/home/user/eval/train/evaluate.py", line 417, in teacher_forced
-    state = merge_states([model.prefill(inp[i : min(g1, i + sub), :ctx], hook, N) for i in range(g0, g1, sub)])
-  File "/home/user/eval/train/evaluate.py", line 417, in <listcomp>
-    state = merge_states([model.prefill(inp[i : min(g1, i + sub), :ctx], hook, N) for i in range(g0, g1, sub)])
-  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
-    return func(*args, **kwargs)
-  File "/home/user/eval/train/evaluate.py", line 274, in prefill
-    y, final = ssd_scan(x4 * dt_in.unsqueeze(-1), L["A"] * dt_dec, Bm, Cm, self.chunk)
-  File "/home/user/eval/train/evaluate.py", line 209, in ssd_scan
-    y = y + torch.einsum("bcls,bchps->bclhp", C, states) * state_decay_out
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 352.00 MiB. GPU 0 has a total capacity of 79.28 GiB of which 236.94 MiB is free. Including non-PyTorch memory, this process has 79.04 GiB memory in use. Of the allocated memory 77.79 GiB is allocated by PyTorch, and 776.52 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+A vanilla                  {"2000": 19.91, "10000": 22.11, "20000": 22.29, "30000": 22.3, "40000": 22.3, "60000": 22.3} (112s)
+A reference_theta0p05      {"2000": 19.91, "10000": 22.55, "20000": 24.02, "30000": 24.73, "40000": 24.92, "60000": 25.35} (120s)
+A calib_seed2_theta0p05    {"2000": 19.91, "10000": 22.42, "20000": 23.58, "30000": 24.21, "40000": 24.43, "60000": 24.68} (118s)
+A theta_0p1                {"2000": 19.91, "10000": 21.2, "20000": 21.78, "30000": 22.19, "40000": 22.7, "60000": 23.34} (118s)
+A theta_0p2                {"2000": 19.91, "10000": 20.92, "20000": 21.19, "30000": 21.44, "40000": 21.78, "60000": 22.14} (118s)
+B vanilla                  acc=13.0 nll=4.671 by_kind={'noise': (26.0, 2.254), 'book': (0.0, 7.087)}
+B reference_theta0p05      acc=58.9 nll=1.871 by_kind={'noise': (100.0, 0.135), 'book': (17.7, 3.608)}
+B calib_seed2_theta0p05    acc=59.4 nll=1.954 by_kind={'noise': (100.0, 0.202), 'book': (18.8, 3.707)}

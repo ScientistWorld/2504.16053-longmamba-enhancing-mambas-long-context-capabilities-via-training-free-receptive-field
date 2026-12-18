@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Short design probe (~15-20 min): PG-19 ppl at the paper's context lengths (2k-60k) for vanilla vs LongMamba operating points on long validation books, and passkey difficulty under a re-worded template (candidate held-out test template). Train-side data only."
+notes: "Rerun of the design probe after fixing an evaluator memory leak (final SSM state was a view pinning all chunk states; OOM at 60k). Probe: PG-19 ppl at paper lengths 2k-60k for vanilla vs LongMamba operating points; passkey difficulty under a re-worded template. Train-side data only."
