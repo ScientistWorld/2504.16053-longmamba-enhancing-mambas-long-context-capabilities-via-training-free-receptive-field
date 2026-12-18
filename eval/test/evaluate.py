@@ -82,7 +82,8 @@ TARGET_TOKENS = 128
 PASSKEY_LENGTHS = (4000, 8000, 16000)
 PASSKEY_PER_LENGTH = 64
 MIN_NEEDLE_DISTANCE = 2500
-TOKEN_BUDGET = 32768
+TOKEN_BUDGET = 16384  # tokens per prefill sub-batch (fixed, so numerics never depend on free memory)
+STEP_BATCH = 32  # sequences per teacher-forced group
 MAX_HOOK_BYTES = 16 * 1024 * 1024
 
 LOGIT_VOCAB = 50288  # padded vocabulary of the pinned checkpoint
@@ -169,10 +170,17 @@ def ssd_scan(X: torch.Tensor, A: torch.Tensor, B: torch.Tensor, C: torch.Tensor,
     A = A.reshape(b, c, chunk, h).permute(0, 3, 1, 2)  # (b, h, c, l)
     A_cumsum = torch.cumsum(A, dim=-1)
 
-    lmat = torch.exp(segsum(A))  # (b, h, c, l, m)
-    lmat.mul_(torch.einsum("bcls,bcms->bclm", C, B).unsqueeze(1))
-    y = torch.einsum("bhclm,bcmhp->bclhp", lmat, X)
-    del lmat
+    # intra-chunk (diagonal blocks), a few chunks at a time to bound memory
+    causal = torch.tril(torch.ones(chunk, chunk, dtype=torch.bool, device=X.device))
+    y = torch.empty(b, c, chunk, h, p, dtype=X.dtype, device=X.device)
+    group = max(1, 16 // b)
+    for g0 in range(0, c, group):
+        g1 = min(c, g0 + group)
+        acs = A_cumsum[:, :, g0:g1]
+        lmat = torch.exp((acs.unsqueeze(-1) - acs.unsqueeze(-2)).masked_fill(~causal, float("-inf")))
+        lmat.mul_(torch.einsum("bcls,bcms->bclm", C[:, g0:g1], B[:, g0:g1]).unsqueeze(1))
+        y[:, g0:g1] = torch.einsum("bhclm,bcmhp->bclhp", lmat, X[:, g0:g1])
+        del lmat
 
     decay_states = torch.exp(A_cumsum[..., -1:] - A_cumsum)  # (b, h, c, l)
     states = torch.einsum("bcls,bclhp->bchps", B, X * decay_states.permute(0, 2, 3, 1).unsqueeze(-1))
@@ -386,13 +394,16 @@ def teacher_forced(model: Mamba2Reference, make_hook, inp: torch.Tensor, targets
     T = targets.shape[1]
     ctx = N - T
     sub = max(1, TOKEN_BUDGET // max(ctx, 1))
-    state = merge_states([model.prefill(inp[i : i + sub, :ctx], hook, N) for i in range(0, b, sub)])
     nll = torch.empty(b, T, device=inp.device)
     hit = torch.empty(b, T, dtype=torch.bool, device=inp.device)
-    for t in range(T):
-        logits = model.step(inp[:, ctx + t], state, hook, N, ctx + t).float()
-        nll[:, t] = -torch.log_softmax(logits, dim=-1).gather(1, targets[:, t : t + 1]).squeeze(1)
-        hit[:, t] = logits.argmax(dim=-1) == targets[:, t]
+    for g0 in range(0, b, STEP_BATCH):
+        g1 = min(b, g0 + STEP_BATCH)
+        state = merge_states([model.prefill(inp[i : min(g1, i + sub), :ctx], hook, N) for i in range(g0, g1, sub)])
+        for t in range(T):
+            logits = model.step(inp[g0:g1, ctx + t], state, hook, N, ctx + t).float()
+            nll[g0:g1, t] = -torch.log_softmax(logits, dim=-1).gather(1, targets[g0:g1, t : t + 1]).squeeze(1)
+            hit[g0:g1, t] = logits.argmax(dim=-1) == targets[g0:g1, t]
+        del state
     if bool(hook.bad):
         raise HookError("hook returned a negative or non-finite step size or carry")
     if not bool(torch.isfinite(nll).all()):
@@ -560,6 +571,7 @@ def main() -> int:
     failed: dict[str, str] = {}
     raw_all: dict = {}
     rc = 0
+    oom = False
     try:
         verify_pinned_files()
         torch.backends.cuda.matmul.allow_tf32 = False
@@ -581,15 +593,20 @@ def main() -> int:
                     hook_path = dict(methods)[name] / "hook.pt"
                     load_hook(hook_path, device)  # reject before running anything
                     make_hook = lambda p=hook_path: HookCall(load_hook(p, device), device)  # noqa: E731
-                scores, raw = evaluate_method(model, make_hook, ppl_batch, passkey)
+                try:
+                    scores, raw = evaluate_method(model, make_hook, ppl_batch, passkey)
+                except torch.OutOfMemoryError:  # machine-level: free memory and retry once
+                    oom = True
+                    torch.cuda.empty_cache()
+                    scores, raw = evaluate_method(model, make_hook, ppl_batch, passkey)
                 results[name] = scores
                 raw_all[name] = raw
             except Exception as exc:  # the method failed: keep its worst values
                 failed[name] = f"{type(exc).__name__}: {exc}"
                 traceback.print_exc()
             print(f"[{SLICE}] {name}: {json.dumps(results[name])} ({time.time() - t0:.0f}s)", flush=True)
-        if BASELINE_NAME in failed:
-            rc = 1
+        if BASELINE_NAME in failed or oom:
+            rc = 1  # flag the run: the baseline failed or the GPU ran out of memory
     except Exception as exc:  # evaluator-level failure: every method keeps its worst values
         failed["_evaluator"] = f"{type(exc).__name__}: {exc}"
         traceback.print_exc()

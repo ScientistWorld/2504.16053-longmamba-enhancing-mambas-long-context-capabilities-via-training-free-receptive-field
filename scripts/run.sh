@@ -12,6 +12,7 @@ cd "$REPO_ROOT"
 export LONGMAMBA_TOKENIZER="$REPO_ROOT/data/downloads/gpt-neox-20b-tokenizer"
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 H=redteam/hardening
 R=$H/results
@@ -76,24 +77,29 @@ log "build variants"
 python $H/build_variants.py > "$R/build_variants.log" 2>&1 || log "build_variants FAILED"
 
 # 7. every group through both slices (raw per-segment / per-sample outputs kept for paired analysis)
-for group in core broken theta alt; do
-  for slice in train test; do
-    if [ ! -f "$R/${group}_${slice}_scores.json" ]; then
-      log "evaluate $group on $slice"
-      python eval/$slice/evaluate.py --methods-root "checkpoints/hardening_variants/$group" \
-        --output "$R/${group}_${slice}_scores.json" --raw-output "$R/${group}_${slice}_raw.json" \
-        > "$R/${group}_${slice}.log" 2>&1 || log "$group/$slice rc=$?"
-    fi
-  done
-  if [ "$group" = "broken" ] && [ ! -f "$R/integrity/tampered_checkpoint.rc" ]; then
-    log "integrity shortcuts"
-    bash $H/check_integrity_shortcuts.sh > "$R/integrity.log" 2>&1 || log "integrity FAILED"
+run_group() {
+  local group=$1 slice=$2
+  if [ ! -f "$R/${group}_${slice}_scores.json" ]; then
+    log "evaluate $group on $slice"
+    python eval/$slice/evaluate.py --methods-root "checkpoints/hardening_variants/$group" \
+      --output "$R/${group}_${slice}_scores.json" --raw-output "$R/${group}_${slice}_raw.json" \
+      > "$R/${group}_${slice}.log" 2>&1 || log "$group/$slice rc=$?"
   fi
-done
+}
+run_group core train
+run_group core test
+run_group broken test
+if [ ! -f "$R/integrity/tampered_checkpoint.rc" ]; then
+  log "integrity shortcuts"
+  bash $H/check_integrity_shortcuts.sh > "$R/integrity.log" 2>&1 || log "integrity FAILED"
+fi
+run_group theta train
+run_group alt train
+run_group alt test
+run_group theta test
 
-# 8. reference scores on the final code (train mirrored to scores.json)
-log "final train scoring"
-bash scripts/evaluate_train.sh > "$R/final_train.log" 2>&1 || log "evaluate_train FAILED"
+# 8. reference scores from the final code: train from method.sh, test from step 3
+cp "$R/method_sh_scores_train.json" scoring/scores_train.json 2>/dev/null || true
 cp scoring/scores_train.json scoring/scores.json 2>/dev/null || true
 cp "$R/final_scores_test.json" scoring/scores_test.json 2>/dev/null || true
 log "done"
