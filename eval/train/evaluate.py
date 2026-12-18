@@ -603,9 +603,12 @@ def main() -> int:
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        t_start = time.time()
         tok = Tok()
         seg_tokens = [tok.enc(t) for t in load_segments_text()]
+        print(f"[{SLICE}] {len(seg_tokens)} segments tokenized ({time.time() - t_start:.0f}s)", file=sys.stderr, flush=True)
         tasks = build_tasks(tok, seg_tokens, device)
+        print(f"[{SLICE}] inputs built ({time.time() - t_start:.0f}s)", file=sys.stderr, flush=True)
         model = Mamba2Reference(device)
         print(f"[{SLICE}] device={device} methods={names}", flush=True)
 

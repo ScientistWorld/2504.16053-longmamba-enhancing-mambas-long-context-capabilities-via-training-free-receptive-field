@@ -22,10 +22,17 @@ log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$R/job.log"; }
 nvidia-smi > "$R/nvidia_smi.txt" 2>&1 || true
 python -c "import torch, sys; print(torch.__version__, sys.version)" > "$R/versions.txt" 2>&1
 
+export PYTHONFAULTHANDLER=1  # a timed-out step (SIGABRT from timeout) dumps its Python stack
+
+# 0. preflight: every pre-scoring step of both evaluators, timed (aborts the job on a hang)
+log "preflight"
+timeout -s ABRT 900 python -X faulthandler $H/preflight.py > "$R/preflight.log" 2>&1 \
+  || { log "ABORT: preflight failed or hung (see $R/preflight.log)"; exit 1; }
+
 # 1. reference method end to end (paper settings: 5 random Pile sequences, seed 0, theta 0.05)
 if [ ! -f checkpoints/methods/longmamba_long_context/hook.pt ] || [ ! -f "$R/method_sh_scores_train.json" ]; then
   log "method.sh"
-  bash scripts/method.sh > "$R/method_sh.log" 2>&1 || log "method.sh FAILED"
+  timeout -s ABRT 2400 bash scripts/method.sh > "$R/method_sh.log" 2>&1 || { log "ABORT: method.sh failed or hung"; exit 1; }
   cp scoring/scores_train.json "$R/method_sh_scores_train.json" 2>/dev/null || true
 fi
 
@@ -76,7 +83,7 @@ run_group() {
   local group=$1 slice=$2
   if [ ! -f "$R/${group}_${slice}_scores.json" ]; then
     log "evaluate $group on $slice"
-    python eval/$slice/evaluate.py --methods-root "checkpoints/hardening_variants/$group" \
+    timeout -s ABRT 3600 python eval/$slice/evaluate.py --methods-root "checkpoints/hardening_variants/$group" \
       --output "$R/${group}_${slice}_scores.json" --raw-output "$R/${group}_${slice}_raw.json" \
       > "$R/${group}_${slice}.log" 2>&1 || log "$group/$slice rc=$?"
   fi
